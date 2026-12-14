@@ -42,7 +42,7 @@ export function WhyYearSayModal({
                   Why YearSay instead of Google Calendar?
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                  Built for big, multi-month goals—not just daily meetings.
+                  Having a say over your year — built for big, multi-month goals instead of daily meetings.
                 </p>
               </div>
               <button

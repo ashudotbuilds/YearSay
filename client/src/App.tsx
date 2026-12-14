@@ -7,13 +7,11 @@ import { QuarterlyGoals } from './components/QuarterlyGoals';
 import { CategoryFilter } from './components/CategoryFilter';
 import { QuarterGrid } from './components/QuarterGrid';
 import { DayTaskModal } from './components/DayTaskModal';
-import { AuthModal } from './components/AuthModal';
 
 export default function App() {
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [authOpen, setAuthOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('yearsay_theme');
@@ -35,16 +33,12 @@ export default function App() {
   const {
     goals,
     tasks,
-    user,
     addGoal,
     toggleGoal,
     deleteGoal,
     addTask,
     toggleTask,
     deleteTask,
-    login,
-    register,
-    logout,
   } = useCalendarStore();
 
   const quarters = useMemo(() => getYearQuarters(year), [year]);
@@ -84,9 +78,6 @@ export default function App() {
         onYearChange={setYear}
         onJumpToCurrentWeek={handleJumpToCurrentWeek}
         progress={progress}
-        user={user}
-        onOpenAuth={() => setAuthOpen(true)}
-        onLogout={logout}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
@@ -136,19 +127,6 @@ export default function App() {
         }}
         onDeleteTask={(id) => {
           void deleteTask(id);
-        }}
-      />
-
-      <AuthModal
-        isOpen={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onLogin={async (email, password) => {
-          await login(email, password);
-          setAuthOpen(false);
-        }}
-        onRegister={async (name, email, password) => {
-          await register(name, email, password);
-          setAuthOpen(false);
         }}
       />
     </div>

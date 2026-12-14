@@ -40,8 +40,18 @@ export const TopBar: React.FC<TopBarProps> = ({
   return (
     <header className="shrink-0 border-b border-[var(--rule-strong)] bg-[var(--bg-surface)]/95 px-3 py-2 sm:px-4">
       <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        {/* Left: Year switcher + This week */}
-        <div className="flex min-w-0 items-center gap-2">
+        {/* Left: Brand mark + Year switcher + This week */}
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex items-center gap-1.5 pr-1">
+            <img
+              src="/favicon.svg"
+              alt="YearSay logo"
+              className="h-6 w-6 shrink-0"
+            />
+            <span className="font-hand hidden sm:inline text-sm font-bold tracking-tight text-[var(--ink-primary)]">
+              YearSay
+            </span>
+          </div>
           <div className="sketch-radius-0 sketch-shadow-sm flex items-center border border-[var(--rule-strong)] bg-[var(--bg-elevated)] p-0.5">
             <button
               type="button"

@@ -40,10 +40,10 @@ export const TopBar: React.FC<TopBarProps> = ({
   const clampedPercent = Math.min(100, Math.max(0, progress.percentGone));
 
   return (
-    <header className="shrink-0 border-b border-zinc-200 bg-white/95 px-4 py-2 dark:border-zinc-800/80 dark:bg-[#09090b]/95">
-      <div className="mx-auto flex max-w-[1800px] items-center justify-between gap-4">
+    <header className="shrink-0 border-b border-zinc-200 bg-white/95 px-3 py-2 sm:px-4 dark:border-zinc-800/80 dark:bg-[#09090b]/95">
+      <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {/* Left: Year switcher + This week */}
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <div className="flex items-center rounded-md border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
             <button
               type="button"
@@ -76,12 +76,12 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {/* Center: Week label + slim progress bar */}
-        <div className="hidden md:flex flex-1 max-w-xl items-center gap-3">
+        <div className="order-3 flex basis-full min-w-0 items-center gap-2.5 sm:order-none sm:basis-auto sm:flex-1 sm:max-w-xl sm:gap-3">
           <span className="shrink-0 text-[11px] font-medium tabular-nums text-zinc-700 dark:text-zinc-200">
             Week {progress.currentWeek} of {progress.totalWeeks}
           </span>
           <div
-            className="h-1 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+            className="h-1 flex-1 min-w-[3rem] overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
             role="progressbar"
             aria-valuenow={clampedPercent}
             aria-valuemin={0}
@@ -95,13 +95,13 @@ export const TopBar: React.FC<TopBarProps> = ({
               transition={{ duration: 0.45, ease: 'easeOut' }}
             />
           </div>
-          <span className="shrink-0 text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+          <span className="hidden shrink-0 text-[11px] tabular-nums text-zinc-500 md:inline dark:text-zinc-400">
             {progress.daysLeft} days left · {clampedPercent}% gone
           </span>
         </div>
 
         {/* Right: Theme toggle + Auth */}
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={onToggleTheme}

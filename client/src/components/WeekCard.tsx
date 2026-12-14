@@ -30,23 +30,23 @@ export function WeekCard({
           : 'border-zinc-200 bg-white/80 dark:border-zinc-800/80 dark:bg-zinc-950/70'
       }`}
     >
-      <div className="mb-1 flex items-center justify-between gap-1">
-        <div className="flex items-center gap-1">
-          <span className="text-[10px] font-semibold tracking-tight text-zinc-800 dark:text-zinc-200">
+      <div className="mb-1.5 flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1">
+          <span className="shrink-0 text-[10px] font-semibold leading-none tracking-tight text-zinc-800 dark:text-zinc-100">
             {week.label}
           </span>
           {isCurrentWeek && (
-            <span className="rounded bg-zinc-900 px-1 py-px text-[8px] font-bold uppercase tracking-wider text-white dark:bg-zinc-100 dark:text-zinc-950">
+            <span className="shrink-0 rounded bg-zinc-900 px-1 py-[1px] text-[8px] font-bold leading-none uppercase tracking-wider text-white dark:bg-zinc-100 dark:text-zinc-950">
               NOW
             </span>
           )}
         </div>
-        <span className="truncate text-[9px] tabular-nums text-zinc-400 dark:text-zinc-500">
+        <span className="truncate text-[9px] leading-none tabular-nums text-zinc-500 dark:text-zinc-400">
           {week.dateRange}
         </span>
       </div>
 
-      <div className="grid grid-cols-7 gap-[2px]">
+      <div className="grid grid-cols-7 gap-[3px]">
         {week.days.map((day) => {
           const dayTasks = (tasksByDate[day.date] ?? [])
             .filter((task) => categorySet.has(task.category))
@@ -62,7 +62,7 @@ export function WeekCard({
               whileTap={{ scale: 0.94 }}
               transition={{ duration: 0.1 }}
               title={`${day.date}${dayTasks.length ? `: ${dayTasks.map((t) => t.title).join(', ')}` : ''}`}
-              className={`group relative flex h-5 flex-col items-center justify-between rounded-[2px] border px-[1px] py-[1px] transition-colors ${
+              className={`group relative flex h-6 sm:h-7 2xl:h-6 flex-col items-center justify-between rounded-[2px] border px-[1px] py-[2px] transition-colors ${
                 isSelected
                   ? 'border-zinc-900 bg-zinc-200 dark:border-zinc-100 dark:bg-zinc-800'
                   : day.isToday
@@ -73,11 +73,11 @@ export function WeekCard({
               }`}
             >
               <span
-                className={`text-[8px] leading-none tabular-nums ${
+                className={`text-[9px] leading-none tabular-nums ${
                   day.isToday
                     ? 'font-bold text-zinc-950 dark:text-white'
                     : day.isCurrentMonth
-                      ? 'text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-zinc-200'
+                      ? 'text-zinc-600 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-200'
                       : 'text-zinc-400 dark:text-zinc-600'
                 }`}
               >

@@ -78,7 +78,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 transition-colors dark:bg-[#09090b] dark:text-zinc-100 xl:h-screen xl:overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 transition-colors dark:bg-[#09090b] dark:text-zinc-100 2xl:h-screen 2xl:overflow-hidden">
       <TopBar
         year={year}
         onYearChange={setYear}
@@ -91,8 +91,8 @@ export default function App() {
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
 
-      <div className="mx-auto flex w-full max-w-[1800px] flex-1 min-h-0 flex-col gap-4 p-3 xl:flex-row">
-        <aside className="flex w-full shrink-0 flex-col gap-3 xl:w-64 xl:min-h-0 xl:overflow-y-auto">
+      <div className="mx-auto flex w-full max-w-[1800px] flex-1 min-h-0 flex-col gap-4 p-3 sm:p-4 lg:flex-row 2xl:p-3">
+        <aside className="flex w-full shrink-0 flex-col gap-3 lg:w-72 2xl:min-h-0 2xl:overflow-y-auto">
           <QuarterlyGoals
             year={year}
             goals={goals}

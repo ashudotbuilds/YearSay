@@ -34,7 +34,10 @@ export function QuarterGrid({
   onSelectDate,
 }: QuarterGridProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 2xl:h-full 2xl:grid-cols-2 2xl:grid-rows-2 2xl:gap-x-5 2xl:gap-y-2.5">
+    <div
+      data-tour="quarter-grid"
+      className="grid grid-cols-1 gap-4 2xl:h-full 2xl:grid-cols-2 2xl:grid-rows-2 2xl:gap-x-5 2xl:gap-y-2.5"
+    >
       {quarters.map((quarter) => {
         const rangeLabel = QUARTER_RANGE_LABELS[quarter.quarter] ?? '';
         const headerLabel = rangeLabel

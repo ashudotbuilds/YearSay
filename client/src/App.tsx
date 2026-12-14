@@ -7,6 +7,38 @@ import { QuarterlyGoals } from './components/QuarterlyGoals';
 import { CategoryFilter } from './components/CategoryFilter';
 import { QuarterGrid } from './components/QuarterGrid';
 import { DayTaskModal } from './components/DayTaskModal';
+import { SpotlightTour, TourStep } from './components/SpotlightTour';
+
+const TOUR_STEPS: TourStep[] = [
+  {
+    id: 'topbar-progress',
+    target: '[data-tour="topbar-progress"]',
+    title: 'Year progress at a glance',
+    description:
+      'Track the current week, days remaining, and how much of the year has passed.',
+  },
+  {
+    id: 'quarter-goals',
+    target: '[data-tour="quarter-goals"]',
+    title: 'Quarterly goals',
+    description:
+      'Set up to three key goals per quarter and check them off as you make progress.',
+  },
+  {
+    id: 'category-filter',
+    target: '[data-tour="category-filter"]',
+    title: 'Filter by category',
+    description:
+      'Toggle categories on or off to focus your calendar view on what matters right now.',
+  },
+  {
+    id: 'quarter-grid',
+    target: '[data-tour="quarter-grid"]',
+    title: 'Full-year week grid',
+    description:
+      'See all four quarters together and click any day to add, complete, or manage tasks.',
+  },
+];
 
 export default function App() {
   const currentYear = new Date().getFullYear();
@@ -16,8 +48,18 @@ export default function App() {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('yearsay_theme');
       if (saved === 'light' || saved === 'dark') return saved;
+      if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+      return 'light';
     }
     return 'dark';
+  });
+  const [tourOpen, setTourOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return !localStorage.getItem('yearsay_tour_done');
+    }
+    return false;
   });
   const [activeCategories, setActiveCategories] = useState<Set<Category>>(
     () => new Set(CATEGORIES)
@@ -27,8 +69,20 @@ export default function App() {
     const root = document.documentElement;
     if (theme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
-    localStorage.setItem('yearsay_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      const saved = localStorage.getItem('yearsay_theme');
+      if (saved !== 'light' && saved !== 'dark') {
+        setTheme(e.matches ? 'dark' : 'light');
+      }
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   const {
     goals,
@@ -62,6 +116,19 @@ export default function App() {
     });
   };
 
+  const handleToggleTheme = () => {
+    setTheme((t) => {
+      const next = t === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('yearsay_theme', next);
+      return next;
+    });
+  };
+
+  const handleCloseTour = () => {
+    localStorage.setItem('yearsay_tour_done', '1');
+    setTourOpen(false);
+  };
+
   const handleJumpToCurrentWeek = () => {
     setYear(currentYear);
   };
@@ -79,7 +146,8 @@ export default function App() {
         onJumpToCurrentWeek={handleJumpToCurrentWeek}
         progress={progress}
         theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={handleToggleTheme}
+        onStartTour={() => setTourOpen(true)}
       />
 
       <div className="mx-auto flex w-full max-w-[1800px] flex-1 min-h-0 flex-col gap-4 p-3 sm:p-4 lg:flex-row 2xl:p-3">
@@ -128,6 +196,12 @@ export default function App() {
         onDeleteTask={(id) => {
           void deleteTask(id);
         }}
+      />
+
+      <SpotlightTour
+        isOpen={tourOpen}
+        steps={TOUR_STEPS}
+        onClose={handleCloseTour}
       />
     </div>
   );

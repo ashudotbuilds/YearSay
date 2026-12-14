@@ -9,7 +9,10 @@ export interface CategoryFilterProps {
 
 export function CategoryFilter({ activeCategories, onToggle }: CategoryFilterProps) {
   return (
-    <div className="shrink-0 space-y-2 border-t border-[var(--rule-subtle)] pt-3">
+    <div
+      data-tour="category-filter"
+      className="shrink-0 space-y-2 border-t border-[var(--rule-subtle)] pt-3"
+    >
       <div className="font-hand text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
         Show
       </div>

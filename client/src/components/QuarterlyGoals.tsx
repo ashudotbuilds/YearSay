@@ -47,6 +47,7 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
 
   return (
     <section
+      data-tour="quarter-goals"
       aria-label={`Quarterly Goals for ${year}`}
       className="flex flex-col gap-2"
     >

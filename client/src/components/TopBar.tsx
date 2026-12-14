@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Moon, Sun } from 'lucide-react';
+import { ChevronLeft, ChevronRight, HelpCircle, Moon, Sun } from 'lucide-react';
 
 export interface YearProgress {
   currentWeek: number;
@@ -20,6 +20,7 @@ export interface TopBarProps {
   progress: YearProgress;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  onStartTour: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -29,6 +30,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   progress,
   theme,
   onToggleTheme,
+  onStartTour,
 }) => {
   const clampedPercent = Math.min(100, Math.max(0, progress.percentGone));
 
@@ -72,7 +74,10 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         {/* Center: Week label + pen-hatched hand-drawn progress bar */}
-        <div className="order-3 flex basis-full min-w-0 items-center gap-2.5 sm:order-none sm:basis-auto sm:flex-1 sm:max-w-xl sm:gap-3">
+        <div
+          data-tour="topbar-progress"
+          className="order-3 flex basis-full min-w-0 items-center gap-2.5 sm:order-none sm:basis-auto sm:flex-1 sm:max-w-xl sm:gap-3"
+        >
           <span className="font-mono-tabular shrink-0 text-[11px] font-medium text-[var(--ink-primary)]">
             Week {progress.currentWeek} of {progress.totalWeeks}
           </span>
@@ -151,8 +156,17 @@ export const TopBar: React.FC<TopBarProps> = ({
           </span>
         </div>
 
-        {/* Right: Theme toggle */}
+        {/* Right: Quick tour + Theme toggle */}
         <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onStartTour}
+            aria-label="Start walkthrough"
+            title="Quick tour"
+            className="sketch-radius-1 sketch-shadow-sm border border-[var(--rule-strong)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
+          >
+            <HelpCircle className="h-3.5 w-3.5" />
+          </button>
           <button
             type="button"
             onClick={onToggleTheme}

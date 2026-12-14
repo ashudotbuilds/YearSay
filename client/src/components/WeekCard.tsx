@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { Category, DayTask } from '../../../shared/types';
 import { WeekRow } from '../utils/calendar';
 import { CATEGORY_THEME } from '../utils/categories';
-import { SketchFrame } from './SketchFrame';
 
 const SKETCH_RADIUS_CLASSES = [
   'sketch-radius-0',
@@ -35,25 +34,17 @@ export function WeekCard({
     <div
       className={`relative flex flex-col justify-between border px-1.5 py-1 transition-colors ${radiusClass} ${
         isCurrentWeek
-          ? 'border-transparent bg-[var(--bg-elevated)] sketch-shadow-sm'
-          : 'border-[var(--rule-subtle)] bg-[var(--bg-elevated)]/85'
+          ? 'border-[var(--accent)] bg-[var(--accent-soft)] sketch-shadow-sm'
+          : 'border-[var(--rule-strong)] bg-[var(--bg-elevated)]'
       }`}
     >
-      {isCurrentWeek && (
-        <SketchFrame
-          seed={week.weekNumber * 31}
-          strokeWidth={1.6}
-          className="text-[var(--ink-primary)]"
-        />
-      )}
-
       <div className="relative z-10 mb-1.5 flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1">
           <span className="font-hand shrink-0 text-[10px] font-semibold leading-none tracking-tight text-[var(--ink-primary)]">
             {week.label}
           </span>
           {isCurrentWeek && (
-            <span className="font-hand sketch-radius-1 -rotate-2 shrink-0 border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-1 py-[1px] text-[8px] font-bold uppercase leading-none tracking-wider text-[var(--bg-elevated)]">
+            <span className="font-hand sketch-radius-1 -rotate-2 shrink-0 bg-[var(--accent)] px-1 py-[1px] text-[8px] font-bold uppercase leading-none tracking-wider text-[#111318]">
               NOW
             </span>
           )}
@@ -85,34 +76,16 @@ export function WeekCard({
                 isSelected
                   ? 'border-[var(--ink-primary)] bg-[var(--bg-hover)]'
                   : day.isToday
-                    ? 'border-[var(--ink-primary)] bg-[var(--bg-surface)]'
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-bold'
                     : day.isCurrentMonth
-                      ? 'border-[var(--rule-subtle)] bg-[var(--bg-canvas)]/70 hover:border-[var(--rule-strong)] hover:bg-[var(--bg-hover)]/60'
-                      : 'border-transparent bg-[var(--bg-surface)]/40 opacity-35 hover:opacity-75'
+                      ? 'bg-[var(--bg-cell)] border-[var(--rule-subtle)] text-[var(--ink-secondary)] hover:border-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]'
+                      : 'bg-transparent border-transparent opacity-30'
               }`}
             >
-              {day.isToday && (
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 32 32"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none absolute -inset-[2px] h-[calc(100%+4px)] w-[calc(100%+4px)] overflow-visible text-[var(--ink-primary)]"
-                >
-                  <path
-                    d="M 16 2 C 24 1.5, 30.5 7, 30 16 C 29.5 24.5, 23 30.5, 15.5 30 C 7.5 29.5, 1.5 23.5, 2 15.5 C 2.5 7.5, 8.5 2.5, 17 2.2"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </svg>
-              )}
-
               <span
                 className={`font-mono-tabular relative z-10 text-[9px] leading-none ${
                   day.isToday
-                    ? 'font-bold text-[var(--ink-primary)]'
+                    ? 'font-bold text-[var(--accent)]'
                     : day.isCurrentMonth
                       ? 'text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]'
                       : 'text-[var(--ink-muted)]'

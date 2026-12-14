@@ -68,7 +68,7 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
             <div
               key={quarter}
               aria-label={`Q${quarter} Goals`}
-              className={`flex flex-col border-[1.5px] border-[var(--rule-strong)] bg-[var(--bg-surface)] px-2.5 text-[var(--ink-primary)] sketch-shadow-sm ${
+              className={`flex flex-col border-[1.5px] border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2.5 text-[var(--ink-primary)] sketch-shadow-sm ${
                 SKETCH_RADII[index % SKETCH_RADII.length]
               } ${hasGoals ? 'gap-1.5 py-2.5' : 'gap-1.5 py-2'}`}
             >
@@ -105,7 +105,7 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
                           aria-checked={goal.completed}
                           aria-label={`Toggle ${goal.title}`}
                           onClick={() => onToggleGoal(goal.id)}
-                          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                          className="flex min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60"
                         >
                           <span
                             className={`flex h-4 w-4 shrink-0 items-center justify-center ${
@@ -154,7 +154,7 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
                           type="button"
                           aria-label={`Delete ${goal.title}`}
                           onClick={() => onDeleteGoal(goal.id)}
-                          className="rounded p-0.5 text-[var(--ink-muted)] opacity-70 transition-opacity hover:text-rose-600 group-hover:opacity-100 focus:opacity-100 sm:opacity-0 dark:hover:text-rose-400"
+                          className="rounded p-0.5 text-[var(--ink-muted)] opacity-70 transition-opacity hover:text-rose-600 group-hover:opacity-100 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 sm:opacity-0 dark:hover:text-rose-400"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -177,13 +177,13 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
                     }
                     placeholder={`What would make Q${quarter} count?`}
                     aria-label={`Add Q${quarter} goal`}
-                    className="min-w-0 flex-1 rounded border border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-xs text-[var(--ink-primary)] placeholder-[var(--ink-muted)] transition-colors focus:border-[var(--ink-secondary)] focus:outline-none sm:text-[11px]"
+                    className="min-w-0 flex-1 rounded border border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-xs text-[var(--ink-primary)] placeholder-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]/40 sm:text-[11px]"
                   />
                   <button
                     type="submit"
                     aria-label={`Add goal to Q${quarter}`}
                     disabled={!drafts[quarter].trim()}
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-[var(--rule-strong)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-[var(--rule-strong)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Plus className="h-3 w-3" />
                   </button>

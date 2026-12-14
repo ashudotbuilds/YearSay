@@ -26,10 +26,10 @@ export function CategoryFilter({ activeCategories, onToggle }: CategoryFilterPro
               onClick={() => onToggle(category)}
               whileTap={{ scale: 0.97 }}
               aria-pressed={isActive}
-              className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ink-primary)]/40 ${radiusClass} ${
+              className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 ${radiusClass} ${
                 isActive
                   ? `${theme.bg} ${theme.border} ${theme.text} sketch-shadow-sm`
-                  : 'border-[var(--rule-strong)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--ink-primary)]/40 hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
+                  : 'border-[var(--rule-strong)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--accent)]/50 hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
               }`}
             >
               <span

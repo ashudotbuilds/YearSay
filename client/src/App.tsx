@@ -92,7 +92,7 @@ export default function App() {
       />
 
       <div className="mx-auto flex w-full max-w-[1800px] flex-1 min-h-0 flex-col gap-4 p-3 xl:flex-row">
-        <aside className="flex w-full shrink-0 flex-col justify-between gap-3 xl:w-64 xl:min-h-0">
+        <aside className="flex w-full shrink-0 flex-col gap-3 xl:w-64 xl:min-h-0 xl:overflow-y-auto">
           <QuarterlyGoals
             year={year}
             goals={goals}

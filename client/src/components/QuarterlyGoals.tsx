@@ -42,7 +42,7 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
   return (
     <section
       aria-label={`Quarterly Goals for ${year}`}
-      className="flex flex-1 min-h-0 flex-col justify-between gap-2"
+      className="flex flex-col gap-2"
     >
       <div className="flex items-center justify-between">
         <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -50,7 +50,7 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
         </h2>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-2 min-h-0">
+      <div className="flex flex-col gap-2">
         {QUARTERS.map((quarter) => {
           const quarterGoals = goals.filter(
             (g) => g.year === year && g.quarter === quarter

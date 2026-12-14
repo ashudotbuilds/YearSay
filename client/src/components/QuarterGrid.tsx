@@ -35,21 +35,25 @@ export function QuarterGrid({
         return (
           <section
             key={quarter.quarter}
-            className="flex min-h-0 flex-col justify-between rounded-md border border-zinc-200 bg-zinc-50/50 px-3 py-2 dark:border-zinc-800/70 dark:bg-zinc-950/40"
+            className="flex min-h-0 flex-col rounded-md border border-zinc-200 bg-zinc-50/50 px-3 py-2 dark:border-zinc-800/70 dark:bg-zinc-950/40"
           >
-            <header className="mb-1.5 flex items-center justify-between border-b border-zinc-200/80 pb-1 dark:border-zinc-800/70">
+            <header className="mb-2 flex items-center justify-between border-b border-zinc-200/80 pb-1 dark:border-zinc-800/70">
               <h2 className="text-[11px] font-semibold tracking-tight text-zinc-700 dark:text-zinc-300">
                 {headerLabel}
               </h2>
             </header>
 
-            <div className="flex flex-1 flex-col justify-between gap-1.5">
+            <div className="flex flex-1 flex-col justify-center gap-2">
               {quarter.months.map((month) => (
                 <div key={month.monthIndex} className="flex items-center gap-2">
                   <h3 className="w-7 shrink-0 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     {month.name.slice(0, 3)}
                   </h3>
-                  <div className="grid flex-1 grid-cols-5 gap-1.5">
+                  <div
+                    className={`grid flex-1 gap-1.5 ${
+                      month.weeks.length > 5 ? 'grid-cols-6' : 'grid-cols-5'
+                    }`}
+                  >
                     {month.weeks.map((week) => (
                       <WeekCard
                         key={`${month.monthIndex}-${week.weekNumber}`}

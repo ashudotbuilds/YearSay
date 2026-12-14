@@ -236,3 +236,26 @@ export function getYearProgress(year: number, now: Date = new Date()): YearProgr
     percentGone,
   };
 }
+
+/**
+ * Returns a human-readable remaining-days label for a quarter relative to `now`.
+ */
+export function getQuarterDaysInfo(
+  year: number,
+  quarter: 1 | 2 | 3 | 4,
+  now: Date = new Date()
+): string {
+  const startMonth = (quarter - 1) * 3;
+  const qStart = new Date(year, startMonth, 1);
+  const qEnd = new Date(year, startMonth + 3, 0);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  if (today > qEnd) return 'Completed';
+  if (today < qStart) {
+    const daysUntil = Math.round((qStart.getTime() - today.getTime()) / 86400000);
+    return `Starts in ${daysUntil}d`;
+  }
+
+  const daysLeft = Math.round((qEnd.getTime() - today.getTime()) / 86400000);
+  return `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`;
+}

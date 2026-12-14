@@ -114,6 +114,7 @@ export default function App() {
 
         <main className="flex-1 min-w-0 min-h-0">
           <QuarterGrid
+            year={year}
             quarters={quarters}
             tasksByDate={tasksByDate}
             activeCategories={activeCategories}

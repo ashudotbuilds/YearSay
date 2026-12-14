@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getYearQuarters,
   getYearProgress,
+  getQuarterDaysInfo,
   getISOWeekNumber,
   getISOWeeksInYear,
 } from './calendar';
@@ -132,6 +133,17 @@ describe('calendar date engine', () => {
 
     it('computes ISO week number for mid-year date', () => {
       expect(getISOWeekNumber(new Date(2026, 6, 1))).toBe(27);
+    });
+  });
+
+  describe('getQuarterDaysInfo', () => {
+    it('reports Completed, days left, and Starts in for past, current, and future quarters', () => {
+      const dec15 = new Date(2026, 11, 15);
+      expect(getQuarterDaysInfo(2026, 1, dec15)).toBe('Completed');
+      expect(getQuarterDaysInfo(2026, 4, dec15)).toBe('16 days left');
+
+      const jan1 = new Date(2026, 0, 1);
+      expect(getQuarterDaysInfo(2026, 2, jan1)).toBe('Starts in 90d');
     });
   });
 });

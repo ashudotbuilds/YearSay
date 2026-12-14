@@ -1,8 +1,9 @@
 import { Category, DayTask } from '../../../shared/types';
-import { QuarterData } from '../utils/calendar';
+import { getQuarterDaysInfo, QuarterData } from '../utils/calendar';
 import { WeekCard } from './WeekCard';
 
 export interface QuarterGridProps {
+  year: number;
   quarters: QuarterData[];
   tasksByDate: Record<string, DayTask[]>;
   activeCategories: Set<Category> | Category[];
@@ -18,6 +19,7 @@ const QUARTER_RANGE_LABELS: Record<number, string> = {
 };
 
 export function QuarterGrid({
+  year,
   quarters,
   tasksByDate,
   activeCategories,
@@ -31,6 +33,10 @@ export function QuarterGrid({
         const headerLabel = rangeLabel
           ? `${quarter.label} · ${rangeLabel}`
           : quarter.label;
+        const quarterDaysLabel = getQuarterDaysInfo(
+          year,
+          quarter.quarter as 1 | 2 | 3 | 4
+        );
 
         return (
           <section
@@ -41,6 +47,9 @@ export function QuarterGrid({
               <h2 className="text-xs font-semibold tracking-tight text-zinc-700 2xl:text-[11px] dark:text-zinc-300">
                 {headerLabel}
               </h2>
+              <span className="text-[11px] tabular-nums text-zinc-500 2xl:text-[10px] dark:text-zinc-400">
+                {quarterDaysLabel}
+              </span>
             </header>
 
             <div className="flex flex-1 flex-col justify-center gap-2.5 2xl:gap-2">

@@ -24,27 +24,29 @@ export function WeekCard({
 
   return (
     <div
-      className={`rounded-xl border p-2.5 transition-colors ${
+      className={`flex flex-col justify-between rounded border px-1.5 py-1 transition-colors ${
         isCurrentWeek
-          ? 'border-indigo-500/40 bg-indigo-950/20'
-          : 'border-zinc-800/80 bg-zinc-900/50'
+          ? 'border-zinc-900 bg-zinc-100/90 dark:border-zinc-200 dark:bg-zinc-900/90'
+          : 'border-zinc-200 bg-white/80 dark:border-zinc-800/80 dark:bg-zinc-950/70'
       }`}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs font-semibold tracking-tight text-zinc-200">
+      <div className="mb-1 flex items-center justify-between gap-1">
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] font-semibold tracking-tight text-zinc-800 dark:text-zinc-200">
             {week.label}
           </span>
           {isCurrentWeek && (
-            <span className="rounded-full bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300 ring-1 ring-inset ring-indigo-500/40">
+            <span className="rounded bg-zinc-900 px-1 py-px text-[8px] font-bold uppercase tracking-wider text-white dark:bg-zinc-100 dark:text-zinc-950">
               NOW
             </span>
           )}
         </div>
-        <span className="truncate text-[11px] text-zinc-500">{week.dateRange}</span>
+        <span className="truncate text-[9px] tabular-nums text-zinc-400 dark:text-zinc-500">
+          {week.dateRange}
+        </span>
       </div>
 
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-[2px]">
         {week.days.map((day) => {
           const dayTasks = (tasksByDate[day.date] ?? [])
             .filter((task) => categorySet.has(task.category))
@@ -56,45 +58,47 @@ export function WeekCard({
               key={day.date}
               type="button"
               onClick={() => onSelectDate(day.date)}
-              whileHover={{ scale: 1.06 }}
+              whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
-              transition={{ duration: 0.12 }}
-              title={day.date}
-              className={`group relative flex h-10 flex-col items-center justify-between rounded-lg border px-1 py-1 text-left transition-colors ${
+              transition={{ duration: 0.1 }}
+              title={`${day.date}${dayTasks.length ? `: ${dayTasks.map((t) => t.title).join(', ')}` : ''}`}
+              className={`group relative flex h-5 flex-col items-center justify-between rounded-[2px] border px-[1px] py-[1px] transition-colors ${
                 isSelected
-                  ? 'border-indigo-400 bg-indigo-500/20'
+                  ? 'border-zinc-900 bg-zinc-200 dark:border-zinc-100 dark:bg-zinc-800'
                   : day.isToday
-                    ? 'border-indigo-500/50 bg-indigo-500/10'
+                    ? 'border-zinc-900 bg-zinc-100 dark:border-zinc-200 dark:bg-zinc-800/80'
                     : day.isCurrentMonth
-                      ? 'border-zinc-800/70 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900'
-                      : 'border-zinc-900/60 bg-zinc-950/25 opacity-45 hover:opacity-75'
+                      ? 'border-zinc-200/80 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:hover:border-zinc-600'
+                      : 'border-transparent bg-zinc-100/40 opacity-35 hover:opacity-75 dark:bg-zinc-900/20'
               }`}
             >
               <span
-                className={`text-[10px] leading-none ${
+                className={`text-[8px] leading-none tabular-nums ${
                   day.isToday
-                    ? 'font-bold text-indigo-300'
+                    ? 'font-bold text-zinc-950 dark:text-white'
                     : day.isCurrentMonth
-                      ? 'font-medium text-zinc-400 group-hover:text-zinc-200'
-                      : 'text-zinc-600'
+                      ? 'text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-zinc-200'
+                      : 'text-zinc-400 dark:text-zinc-600'
                 }`}
               >
                 {day.dayOfMonth}
               </span>
 
-              <div className="flex w-full flex-col gap-0.5">
-                {dayTasks.map((task) => {
-                  const theme = CATEGORY_THEME[task.category];
-                  return (
-                    <span
-                      key={task.id}
-                      className={`h-1 w-full rounded-full ${theme.dot} ${
-                        task.completed ? 'opacity-40' : 'opacity-90'
-                      }`}
-                    />
-                  );
-                })}
-              </div>
+              {dayTasks.length > 0 && (
+                <div className="flex w-full flex-col gap-[1px]">
+                  {dayTasks.map((task) => {
+                    const theme = CATEGORY_THEME[task.category];
+                    return (
+                      <span
+                        key={task.id}
+                        className={`h-[3px] w-full rounded-[1px] ${theme.dot} ${
+                          task.completed ? 'opacity-35' : 'opacity-95'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              )}
             </motion.button>
           );
         })}

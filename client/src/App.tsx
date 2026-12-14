@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CATEGORIES, Category, DayTask } from '../../shared/types';
 import { useCalendarStore } from './hooks/useCalendarStore';
 import { getYearProgress, getYearQuarters } from './utils/calendar';
@@ -14,9 +14,23 @@ export default function App() {
   const [year, setYear] = useState(currentYear);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('yearsay_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    }
+    return 'dark';
+  });
   const [activeCategories, setActiveCategories] = useState<Set<Category>>(
     () => new Set(CATEGORIES)
   );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
+    localStorage.setItem('yearsay_theme', theme);
+  }, [theme]);
 
   const {
     goals,
@@ -64,7 +78,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col">
+    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 transition-colors dark:bg-[#09090b] dark:text-zinc-100 xl:h-screen xl:overflow-hidden">
       <TopBar
         year={year}
         onYearChange={setYear}
@@ -73,10 +87,12 @@ export default function App() {
         user={user}
         onOpenAuth={() => setAuthOpen(true)}
         onLogout={logout}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
 
-      <div className="flex-1 flex flex-col lg:flex-row gap-6 p-4 md:p-6 max-w-[1800px] w-full mx-auto">
-        <aside className="w-full lg:w-72 shrink-0 space-y-6">
+      <div className="mx-auto flex w-full max-w-[1800px] flex-1 min-h-0 flex-col gap-4 p-3 xl:flex-row">
+        <aside className="flex w-full shrink-0 flex-col justify-between gap-3 xl:w-64 xl:min-h-0">
           <QuarterlyGoals
             year={year}
             goals={goals}
@@ -96,7 +112,7 @@ export default function App() {
           />
         </aside>
 
-        <main className="flex-1 min-w-0">
+        <main className="flex-1 min-w-0 min-h-0">
           <QuarterGrid
             quarters={quarters}
             tasksByDate={tasksByDate}

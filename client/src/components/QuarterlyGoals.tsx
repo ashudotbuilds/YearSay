@@ -40,20 +40,17 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
   };
 
   return (
-    <aside
+    <section
       aria-label={`Quarterly Goals for ${year}`}
-      className="flex flex-col gap-4 rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-5 text-zinc-100 shadow-xl"
+      className="flex flex-1 min-h-0 flex-col justify-between gap-2"
     >
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-        <div>
-          <h2 className="text-base font-semibold tracking-tight text-zinc-100">
-            Quarterly Goals
-          </h2>
-          <p className="text-xs text-zinc-400">{year} Focus</p>
-        </div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Quarter goals · {year}
+        </h2>
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-1 flex-col justify-between gap-2 min-h-0">
         {QUARTERS.map((quarter) => {
           const quarterGoals = goals.filter(
             (g) => g.year === year && g.quarter === quarter
@@ -61,36 +58,36 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
           const isAtCap = quarterGoals.length >= MAX_GOALS_PER_QUARTER;
 
           return (
-            <section
+            <div
               key={quarter}
               aria-label={`Q${quarter} Goals`}
-              className="rounded-xl border border-zinc-800/70 bg-zinc-950/60 p-3.5"
+              className="flex flex-col justify-between rounded-md border border-zinc-200 bg-zinc-50/70 px-2.5 py-2 dark:border-zinc-800/80 dark:bg-zinc-950/60"
             >
-              <div className="mb-2.5 flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <div className="mb-1 flex items-center justify-between">
+                <h3 className="text-[11px] font-semibold text-zinc-800 dark:text-zinc-200">
                   Q{quarter}
                 </h3>
                 {isAtCap ? (
-                  <span className="rounded-full bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-zinc-400">
+                  <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
                     3/3 goals
                   </span>
                 ) : (
-                  <span className="text-[11px] text-zinc-500">
+                  <span className="text-[10px] tabular-nums text-zinc-400 dark:text-zinc-500">
                     {quarterGoals.length}/{MAX_GOALS_PER_QUARTER}
                   </span>
                 )}
               </div>
 
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-0.5">
                 <AnimatePresence initial={false}>
                   {quarterGoals.map((goal) => (
                     <motion.li
                       key={goal.id}
-                      initial={{ opacity: 0, y: -4 }}
+                      initial={{ opacity: 0, y: -3 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.16 }}
-                      className="group flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-zinc-900/80"
+                      transition={{ duration: 0.14 }}
+                      className="group flex items-center justify-between gap-1.5 rounded px-1 py-0.5 hover:bg-zinc-200/60 dark:hover:bg-zinc-900"
                     >
                       <button
                         type="button"
@@ -98,22 +95,22 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
                         aria-checked={goal.completed}
                         aria-label={`Toggle ${goal.title}`}
                         onClick={() => onToggleGoal(goal.id)}
-                        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
                       >
                         <span
-                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                          className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
                             goal.completed
-                              ? 'border-emerald-500 bg-emerald-500/20 text-emerald-400'
-                              : 'border-zinc-700 bg-zinc-900 text-transparent group-hover:border-zinc-500'
+                              ? 'border-emerald-500 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                              : 'border-zinc-300 bg-white text-transparent group-hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900'
                           }`}
                         >
-                          <Check className="h-3 w-3" strokeWidth={2.5} />
+                          <Check className="h-2.5 w-2.5" strokeWidth={2.5} />
                         </span>
                         <span
-                          className={`truncate text-sm transition-colors ${
+                          className={`truncate text-xs transition-colors ${
                             goal.completed
-                              ? 'text-zinc-500 line-through'
-                              : 'text-zinc-200'
+                              ? 'text-zinc-400 line-through dark:text-zinc-500'
+                              : 'text-zinc-800 dark:text-zinc-200'
                           }`}
                         >
                           {goal.title}
@@ -124,9 +121,9 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
                         type="button"
                         aria-label={`Delete ${goal.title}`}
                         onClick={() => onDeleteGoal(goal.id)}
-                        className="rounded p-1 text-zinc-500 opacity-0 transition-opacity hover:bg-zinc-800 hover:text-rose-400 focus:opacity-100 group-hover:opacity-100"
+                        className="rounded p-0.5 text-zinc-400 opacity-0 transition-opacity hover:text-rose-500 group-hover:opacity-100 focus:opacity-100 dark:text-zinc-500 dark:hover:text-rose-400"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3 w-3" />
                       </button>
                     </motion.li>
                   ))}
@@ -136,7 +133,7 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
               {!isAtCap && (
                 <form
                   onSubmit={(e) => handleSubmit(quarter, e)}
-                  className="mt-2.5 flex items-center gap-1.5"
+                  className="mt-1 flex items-center gap-1"
                 >
                   <input
                     type="text"
@@ -144,26 +141,24 @@ export const QuarterlyGoals: React.FC<QuarterlyGoalsProps> = ({
                     onChange={(e) =>
                       setDrafts((prev) => ({ ...prev, [quarter]: e.target.value }))
                     }
-                    placeholder={`Add Q${quarter} goal...`}
+                    placeholder={`What would make Q${quarter} count?`}
                     aria-label={`Add Q${quarter} goal`}
-                    className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 outline-none transition-colors focus:border-zinc-600 focus:bg-zinc-900"
+                    className="min-w-0 flex-1 rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-200 dark:placeholder-zinc-600 dark:focus:border-zinc-600"
                   />
                   <button
                     type="submit"
                     aria-label={`Add goal to Q${quarter}`}
                     disabled={!drafts[quarter].trim()}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-600 transition-colors hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-3 w-3" />
                   </button>
                 </form>
               )}
-            </section>
+            </div>
           );
         })}
       </div>
-    </aside>
+    </section>
   );
 };
-
-export default QuarterlyGoals;

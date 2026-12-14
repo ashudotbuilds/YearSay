@@ -25,7 +25,7 @@ export function QuarterGrid({
   onSelectDate,
 }: QuarterGridProps) {
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+    <div className="grid h-full grid-cols-1 gap-x-5 gap-y-2.5 xl:grid-cols-2 xl:grid-rows-2">
       {quarters.map((quarter) => {
         const rangeLabel = QUARTER_RANGE_LABELS[quarter.quarter] ?? '';
         const headerLabel = rangeLabel
@@ -35,21 +35,21 @@ export function QuarterGrid({
         return (
           <section
             key={quarter.quarter}
-            className="rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-4 shadow-sm"
+            className="flex min-h-0 flex-col justify-between rounded-md border border-zinc-200 bg-zinc-50/50 px-3 py-2 dark:border-zinc-800/70 dark:bg-zinc-950/40"
           >
-            <header className="mb-4 flex items-center justify-between border-b border-zinc-800/80 pb-2.5">
-              <h2 className="text-sm font-semibold tracking-tight text-zinc-100">
+            <header className="mb-1.5 flex items-center justify-between border-b border-zinc-200/80 pb-1 dark:border-zinc-800/70">
+              <h2 className="text-[11px] font-semibold tracking-tight text-zinc-700 dark:text-zinc-300">
                 {headerLabel}
               </h2>
             </header>
 
-            <div className="space-y-4">
+            <div className="flex flex-1 flex-col justify-between gap-1.5">
               {quarter.months.map((month) => (
-                <div key={month.monthIndex} className="space-y-2">
-                  <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                    {month.name}
+                <div key={month.monthIndex} className="flex items-center gap-2">
+                  <h3 className="w-7 shrink-0 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                    {month.name.slice(0, 3)}
                   </h3>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="grid flex-1 grid-cols-5 gap-1.5">
                     {month.weeks.map((week) => (
                       <WeekCard
                         key={`${month.monthIndex}-${week.weekNumber}`}

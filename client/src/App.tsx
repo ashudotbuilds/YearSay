@@ -189,7 +189,7 @@ export default function App() {
       <footer className="shrink-0 border-t border-[var(--rule-subtle)] px-4 py-1.5 text-center text-[11px] text-[var(--ink-muted)]">
         Built by{' '}
         <a
-          href="https://ashu.tech"
+          href="https://ashulabs.tech"
           target="_blank"
           rel="noopener noreferrer"
           className="font-hand marker-hover font-medium text-[var(--ink-primary)] underline decoration-[var(--rule-strong)] underline-offset-2 transition-colors hover:text-[var(--accent)]"

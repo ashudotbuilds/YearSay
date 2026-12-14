@@ -21,6 +21,7 @@ export interface TopBarProps {
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   onStartTour: () => void;
+  onOpenWhy: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -31,6 +32,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   theme,
   onToggleTheme,
   onStartTour,
+  onOpenWhy,
 }) => {
   const clampedPercent = Math.min(100, Math.max(0, progress.percentGone));
 
@@ -166,8 +168,15 @@ export const TopBar: React.FC<TopBarProps> = ({
           </span>
         </div>
 
-        {/* Right: Quick tour + Theme toggle */}
+        {/* Right: Why YearSay + Quick tour + Theme toggle */}
         <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenWhy}
+            className="sketch-radius-0 sketch-shadow-sm font-hand border border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
+          >
+            Why YearSay?
+          </button>
           <button
             type="button"
             onClick={onStartTour}

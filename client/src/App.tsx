@@ -8,6 +8,7 @@ import { CategoryFilter } from './components/CategoryFilter';
 import { QuarterGrid } from './components/QuarterGrid';
 import { DayTaskModal } from './components/DayTaskModal';
 import { SpotlightTour, TourStep } from './components/SpotlightTour';
+import { WhyYearSayModal } from './components/WhyYearSayModal';
 
 const TOUR_STEPS: TourStep[] = [
   {
@@ -44,6 +45,7 @@ export default function App() {
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [whyOpen, setWhyOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('yearsay_theme');
@@ -148,6 +150,7 @@ export default function App() {
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onStartTour={() => setTourOpen(true)}
+        onOpenWhy={() => setWhyOpen(true)}
       />
 
       <div className="mx-auto flex w-full max-w-[1800px] flex-1 min-h-0 flex-col gap-4 p-3 sm:p-4 lg:flex-row 2xl:p-3">
@@ -202,6 +205,12 @@ export default function App() {
         isOpen={tourOpen}
         steps={TOUR_STEPS}
         onClose={handleCloseTour}
+      />
+
+      <WhyYearSayModal
+        isOpen={whyOpen}
+        onClose={() => setWhyOpen(false)}
+        onStartTour={() => setTourOpen(true)}
       />
     </div>
   );

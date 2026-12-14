@@ -1,5 +1,6 @@
 import { Category, DayTask } from '../../../shared/types';
 import { getQuarterDaysInfo, QuarterData } from '../utils/calendar';
+import { SketchFrame } from './SketchFrame';
 import { WeekCard } from './WeekCard';
 
 export interface QuarterGridProps {
@@ -41,24 +42,29 @@ export function QuarterGrid({
         return (
           <section
             key={quarter.quarter}
-            className="flex min-h-0 flex-col rounded-md border border-zinc-200 bg-zinc-50/50 px-3 py-2.5 2xl:py-2 dark:border-zinc-800/70 dark:bg-zinc-950/40"
+            className="relative flex min-h-0 flex-col bg-[var(--bg-surface)]/85 sketch-radius-lg px-3 py-2.5 2xl:py-2"
           >
-            <header className="mb-2.5 flex items-center justify-between border-b border-zinc-200/80 pb-1.5 2xl:mb-2 2xl:pb-1 dark:border-zinc-800/70">
-              <h2 className="text-xs font-semibold tracking-tight text-zinc-700 2xl:text-[11px] dark:text-zinc-300">
+            <SketchFrame
+              seed={quarter.quarter * 17}
+              strokeWidth={1.3}
+              className="text-[var(--rule-strong)]"
+            />
+            <header className="relative z-10 mb-2.5 flex items-center justify-between border-b border-dashed border-[var(--rule-subtle)] pb-1.5 2xl:mb-2 2xl:pb-1">
+              <h2 className="font-hand text-xs font-semibold tracking-tight text-[var(--ink-primary)] 2xl:text-[11px]">
                 {headerLabel}
               </h2>
-              <span className="text-[11px] tabular-nums text-zinc-500 2xl:text-[10px] dark:text-zinc-400">
+              <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)] 2xl:text-[10px]">
                 {quarterDaysLabel}
               </span>
             </header>
 
-            <div className="flex flex-1 flex-col justify-center gap-2.5 2xl:gap-2">
+            <div className="relative z-10 flex flex-1 flex-col justify-center gap-2.5 2xl:gap-2">
               {quarter.months.map((month) => (
                 <div
                   key={month.monthIndex}
                   className="flex items-start gap-2 md:items-center"
                 >
-                  <h3 className="w-7 shrink-0 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 md:pt-0 dark:text-zinc-400">
+                  <h3 className="font-hand w-7 shrink-0 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] md:pt-0">
                     {month.name.slice(0, 3)}
                   </h3>
                   <div

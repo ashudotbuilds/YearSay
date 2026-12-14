@@ -81,7 +81,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm p-4"
         >
           <motion.div
             key="auth-modal-panel"
@@ -90,17 +90,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-zinc-100 shadow-2xl"
+            className="w-full max-w-sm sketch-radius-lg border border-[var(--ink-primary)]/40 bg-[var(--bg-elevated)] p-6 text-[var(--ink-primary)] sketch-shadow"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-zinc-100">
+              <h2 className="font-hand text-lg font-semibold text-[var(--ink-primary)]">
                 {tab === 'signin' ? 'Welcome back' : 'Create account'}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+                className="sketch-radius-0 p-1.5 text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -108,14 +108,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+            <div className="mt-4 grid grid-cols-2 gap-1 sketch-radius-1 border border-[var(--rule-strong)] bg-[var(--bg-surface)] p-1">
               <button
                 type="button"
                 onClick={() => setTab('signin')}
-                className={`rounded-lg py-1.5 text-xs font-medium transition-colors ${
+                className={`sketch-radius-0 py-1.5 font-hand text-xs font-medium transition-colors ${
                   tab === 'signin'
-                    ? 'bg-zinc-800 text-zinc-100'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)] sketch-shadow-sm'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 Sign in
@@ -123,10 +123,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 onClick={() => setTab('register')}
-                className={`rounded-lg py-1.5 text-xs font-medium transition-colors ${
+                className={`sketch-radius-0 py-1.5 font-hand text-xs font-medium transition-colors ${
                   tab === 'register'
-                    ? 'bg-zinc-800 text-zinc-100'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)] sketch-shadow-sm'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 Create account
@@ -136,7 +136,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
               {tab === 'register' && (
                 <div>
-                  <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-zinc-400">
+                  <label htmlFor="auth-name" className="mb-1 block font-hand text-xs font-medium text-[var(--ink-secondary)]">
                     Name
                   </label>
                   <input
@@ -146,13 +146,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Rivera"
                     disabled={submitting}
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors focus:border-zinc-600"
+                    className="w-full sketch-radius-0 border border-[var(--rule-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] outline-none transition-colors focus:border-[var(--ink-primary)]/60"
                   />
                 </div>
               )}
 
               <div>
-                <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-zinc-400">
+                <label htmlFor="auth-email" className="mb-1 block font-hand text-xs font-medium text-[var(--ink-secondary)]">
                   Email
                 </label>
                 <input
@@ -162,12 +162,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   disabled={submitting}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors focus:border-zinc-600"
+                  className="w-full sketch-radius-0 border border-[var(--rule-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] outline-none transition-colors focus:border-[var(--ink-primary)]/60"
                 />
               </div>
 
               <div>
-                <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-zinc-400">
+                <label htmlFor="auth-password" className="mb-1 block font-hand text-xs font-medium text-[var(--ink-secondary)]">
                   Password
                 </label>
                 <input
@@ -177,12 +177,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   disabled={submitting}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors focus:border-zinc-600"
+                  className="w-full sketch-radius-0 border border-[var(--rule-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] outline-none transition-colors focus:border-[var(--ink-primary)]/60"
                 />
               </div>
 
               {displayError && (
-                <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                <p className="sketch-radius-0 border border-[#C4455C]/50 bg-[#FADCE0] px-3 py-2 text-xs text-[#8A293B] dark:border-[#F59CA9]/45 dark:bg-[#EB7C8D]/16 dark:text-[#F59CA9]">
                   {displayError}
                 </p>
               )}
@@ -190,7 +190,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full sketch-radius-1 border border-[var(--ink-primary)]/40 bg-[var(--ink-primary)] px-4 py-2.5 font-hand text-sm font-medium text-[var(--bg-elevated)] sketch-shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting
                   ? tab === 'signin'

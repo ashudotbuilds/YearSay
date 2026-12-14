@@ -86,7 +86,7 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm p-4"
         >
           <motion.div
             key="day-task-modal-panel"
@@ -95,14 +95,14 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-zinc-100 shadow-2xl"
+            className="w-full max-w-md sketch-radius-lg border border-[var(--ink-primary)]/40 bg-[var(--bg-elevated)] p-6 text-[var(--ink-primary)] sketch-shadow"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-zinc-800 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--rule-subtle)] pb-4">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                <p className="font-hand text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
                   Daily Focus
                 </p>
-                <h2 className="mt-1 text-lg font-semibold text-zinc-100">
+                <h2 className="mt-1 font-mono-tabular text-lg font-semibold text-[var(--ink-primary)]">
                   {formatDisplayDate(selectedDate)}
                 </h2>
               </div>
@@ -110,7 +110,7 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+                className="sketch-radius-0 p-1.5 text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -120,16 +120,16 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
 
             <div className="mt-4 space-y-2.5">
               {tasks.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-zinc-800 py-6 text-center text-sm text-zinc-500">
+                <p className="sketch-radius-1 border border-dashed border-[var(--rule-strong)] py-6 text-center text-sm text-[var(--ink-muted)]">
                   No tasks scheduled for this day.
                 </p>
               ) : (
-                tasks.map((task) => {
+                tasks.map((task, index) => {
                   const theme = CATEGORY_THEME[task.category];
                   return (
                     <div
                       key={task.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-950/60 px-3.5 py-3"
+                      className={`flex items-center justify-between gap-3 sketch-radius-${index % 4} border border-[var(--rule-strong)] bg-[var(--bg-surface)] px-3.5 py-3`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <input
@@ -137,18 +137,18 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
                           checked={task.completed}
                           onChange={() => onToggleTask(task)}
                           aria-label={`Mark ${task.title} as ${task.completed ? 'incomplete' : 'complete'}`}
-                          className="h-4 w-4 shrink-0 cursor-pointer rounded border-zinc-700 bg-zinc-900 accent-emerald-500"
+                          className="h-4 w-4 shrink-0 cursor-pointer rounded border-[var(--rule-strong)] bg-[var(--bg-elevated)] accent-[#267B52] dark:accent-[#82DFB0]"
                         />
                         <div className="min-w-0">
                           <p
                             className={`truncate text-sm font-medium ${
-                              task.completed ? 'text-zinc-500 line-through' : 'text-zinc-100'
+                              task.completed ? 'text-[var(--ink-muted)] line-through' : 'text-[var(--ink-primary)]'
                             }`}
                           >
                             {task.title}
                           </p>
                           <span
-                            className={`mt-1 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium ${theme.bg} ${theme.border} ${theme.text}`}
+                            className={`mt-1 inline-flex items-center gap-1.5 sketch-radius-0 border px-2 py-0.5 font-hand text-[11px] font-medium ${theme.bg} ${theme.border} ${theme.text}`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
                             {task.category}
@@ -159,7 +159,7 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
                         type="button"
                         onClick={() => onDeleteTask(task.id)}
                         aria-label={`Delete ${task.title}`}
-                        className="shrink-0 rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+                        className="shrink-0 sketch-radius-0 p-1.5 text-[var(--ink-muted)] transition-colors hover:bg-[#FADCE0] hover:text-[#8A293B] dark:hover:bg-[#EB7C8D]/16 dark:hover:text-[#F59CA9]"
                       >
                         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path
@@ -175,7 +175,7 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
               )}
             </div>
 
-            <div className="mt-5 border-t border-zinc-800 pt-4">
+            <div className="mt-5 border-t border-[var(--rule-subtle)] pt-4">
               {canAddMore ? (
                 <form onSubmit={handleSubmit} className="space-y-3">
                   <div>
@@ -189,12 +189,12 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="Add a key task for this day..."
                       disabled={submitting}
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors focus:border-zinc-600"
+                      className="w-full sketch-radius-0 border border-[var(--rule-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder-[var(--ink-muted)] outline-none transition-colors focus:border-[var(--ink-primary)]/60"
                     />
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
-                    {CATEGORIES.map((cat) => {
+                    {CATEGORIES.map((cat, index) => {
                       const theme = CATEGORY_THEME[cat];
                       const active = category === cat;
                       return (
@@ -202,10 +202,10 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
                           key={cat}
                           type="button"
                           onClick={() => setCategory(cat)}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
+                          className={`inline-flex items-center gap-1.5 sketch-radius-${index % 4} border px-2.5 py-1 font-hand text-xs font-medium transition-all ${
                             active
-                              ? `${theme.bg} ${theme.border} ${theme.text}`
-                              : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                              ? `${theme.bg} ${theme.border} ${theme.text} sketch-shadow-sm`
+                              : 'border-[var(--rule-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--ink-primary)]/40 hover:text-[var(--ink-primary)]'
                           }`}
                         >
                           <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
@@ -215,18 +215,18 @@ export const DayTaskModal: React.FC<DayTaskModalProps> = ({
                     })}
                   </div>
 
-                  {error && <p className="text-xs text-rose-400">{error}</p>}
+                  {error && <p className="text-xs text-[#C4455C] dark:text-[#F59CA9]">{error}</p>}
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full sketch-radius-1 border border-[var(--ink-primary)]/40 bg-[var(--ink-primary)] px-4 py-2.5 font-hand text-sm font-medium text-[var(--bg-elevated)] sketch-shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting ? 'Adding...' : 'Add task'}
                   </button>
                 </form>
               ) : (
-                <p className="rounded-xl border border-zinc-800 bg-zinc-950/60 py-2.5 text-center text-xs font-medium text-zinc-400">
+                <p className="sketch-radius-0 border border-[var(--rule-strong)] bg-[var(--bg-surface)] py-2.5 text-center font-mono-tabular text-xs font-medium text-[var(--ink-muted)]">
                   2/2 daily tasks reached
                 </p>
               )}

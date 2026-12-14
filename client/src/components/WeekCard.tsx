@@ -2,6 +2,14 @@ import { motion } from 'framer-motion';
 import { Category, DayTask } from '../../../shared/types';
 import { WeekRow } from '../utils/calendar';
 import { CATEGORY_THEME } from '../utils/categories';
+import { SketchFrame } from './SketchFrame';
+
+const SKETCH_RADIUS_CLASSES = [
+  'sketch-radius-0',
+  'sketch-radius-1',
+  'sketch-radius-2',
+  'sketch-radius-3',
+] as const;
 
 export interface WeekCardProps {
   week: WeekRow;
@@ -21,32 +29,41 @@ export function WeekCard({
   const isCurrentWeek = week.days.some((day) => day.isToday);
   const categorySet =
     activeCategories instanceof Set ? activeCategories : new Set(activeCategories);
+  const radiusClass = SKETCH_RADIUS_CLASSES[Math.abs(week.weekNumber) % 4];
 
   return (
     <div
-      className={`flex flex-col justify-between rounded border px-1.5 py-1 transition-colors ${
+      className={`relative flex flex-col justify-between border px-1.5 py-1 transition-colors ${radiusClass} ${
         isCurrentWeek
-          ? 'border-zinc-900 bg-zinc-100/90 dark:border-zinc-200 dark:bg-zinc-900/90'
-          : 'border-zinc-200 bg-white/80 dark:border-zinc-800/80 dark:bg-zinc-950/70'
+          ? 'border-transparent bg-[var(--bg-elevated)] sketch-shadow-sm'
+          : 'border-[var(--rule-subtle)] bg-[var(--bg-elevated)]/85'
       }`}
     >
-      <div className="mb-1.5 flex items-center justify-between gap-1">
+      {isCurrentWeek && (
+        <SketchFrame
+          seed={week.weekNumber * 31}
+          strokeWidth={1.6}
+          className="text-[var(--ink-primary)]"
+        />
+      )}
+
+      <div className="relative z-10 mb-1.5 flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1">
-          <span className="shrink-0 text-[10px] font-semibold leading-none tracking-tight text-zinc-800 dark:text-zinc-100">
+          <span className="font-hand shrink-0 text-[10px] font-semibold leading-none tracking-tight text-[var(--ink-primary)]">
             {week.label}
           </span>
           {isCurrentWeek && (
-            <span className="shrink-0 rounded bg-zinc-900 px-1 py-[1px] text-[8px] font-bold leading-none uppercase tracking-wider text-white dark:bg-zinc-100 dark:text-zinc-950">
+            <span className="font-hand sketch-radius-1 -rotate-2 shrink-0 border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-1 py-[1px] text-[8px] font-bold uppercase leading-none tracking-wider text-[var(--bg-elevated)]">
               NOW
             </span>
           )}
         </div>
-        <span className="truncate text-[9px] leading-none tabular-nums text-zinc-500 dark:text-zinc-400">
+        <span className="font-mono-tabular truncate text-[9px] leading-none text-[var(--ink-muted)]">
           {week.dateRange}
         </span>
       </div>
 
-      <div className="grid grid-cols-7 gap-[3px]">
+      <div className="relative z-10 grid grid-cols-7 gap-[3px]">
         {week.days.map((day) => {
           const dayTasks = (tasksByDate[day.date] ?? [])
             .filter((task) => categorySet.has(task.category))
@@ -62,30 +79,50 @@ export function WeekCard({
               whileTap={{ scale: 0.94 }}
               transition={{ duration: 0.1 }}
               title={`${day.date}${dayTasks.length ? `: ${dayTasks.map((t) => t.title).join(', ')}` : ''}`}
-              className={`group relative flex h-6 sm:h-7 2xl:h-6 flex-col items-center justify-between rounded-[2px] border px-[1px] py-[2px] transition-colors ${
+              className={`group relative flex h-6 sm:h-7 2xl:h-6 flex-col items-center justify-between border px-[1px] py-[2px] transition-colors ${
+                day.isToday ? 'sketch-radius-1' : 'rounded-[3px]'
+              } ${
                 isSelected
-                  ? 'border-zinc-900 bg-zinc-200 dark:border-zinc-100 dark:bg-zinc-800'
+                  ? 'border-[var(--ink-primary)] bg-[var(--bg-hover)]'
                   : day.isToday
-                    ? 'border-zinc-900 bg-zinc-100 dark:border-zinc-200 dark:bg-zinc-800/80'
+                    ? 'border-[var(--ink-primary)] bg-[var(--bg-surface)]'
                     : day.isCurrentMonth
-                      ? 'border-zinc-200/80 bg-zinc-50 hover:border-zinc-400 dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:hover:border-zinc-600'
-                      : 'border-transparent bg-zinc-100/40 opacity-35 hover:opacity-75 dark:bg-zinc-900/20'
+                      ? 'border-[var(--rule-subtle)] bg-[var(--bg-canvas)]/70 hover:border-[var(--rule-strong)] hover:bg-[var(--bg-hover)]/60'
+                      : 'border-transparent bg-[var(--bg-surface)]/40 opacity-35 hover:opacity-75'
               }`}
             >
+              {day.isToday && (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 32 32"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute -inset-[2px] h-[calc(100%+4px)] w-[calc(100%+4px)] overflow-visible text-[var(--ink-primary)]"
+                >
+                  <path
+                    d="M 16 2 C 24 1.5, 30.5 7, 30 16 C 29.5 24.5, 23 30.5, 15.5 30 C 7.5 29.5, 1.5 23.5, 2 15.5 C 2.5 7.5, 8.5 2.5, 17 2.2"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              )}
+
               <span
-                className={`text-[9px] leading-none tabular-nums ${
+                className={`font-mono-tabular relative z-10 text-[9px] leading-none ${
                   day.isToday
-                    ? 'font-bold text-zinc-950 dark:text-white'
+                    ? 'font-bold text-[var(--ink-primary)]'
                     : day.isCurrentMonth
-                      ? 'text-zinc-600 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-zinc-200'
-                      : 'text-zinc-400 dark:text-zinc-600'
+                      ? 'text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]'
+                      : 'text-[var(--ink-muted)]'
                 }`}
               >
                 {day.dayOfMonth}
               </span>
 
               {dayTasks.length > 0 && (
-                <div className="flex w-full flex-col gap-[1px]">
+                <div className="relative z-10 flex w-full flex-col gap-[1px]">
                   {dayTasks.map((task) => {
                     const theme = CATEGORY_THEME[task.category];
                     return (

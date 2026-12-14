@@ -78,7 +78,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 transition-colors dark:bg-[#09090b] dark:text-zinc-100 2xl:h-screen 2xl:overflow-hidden">
+    <div className="flex min-h-screen flex-col text-[var(--ink-primary)] transition-colors 2xl:h-screen 2xl:overflow-hidden">
       <TopBar
         year={year}
         onYearChange={setYear}

@@ -1,7 +1,9 @@
 import express, { type RequestHandler } from 'express';
 import type pg from 'pg';
-import { CATEGORIES, type Category, type DayTask } from '../../shared/types.js';
+import type { Category, DayTask } from '../../shared/types.js';
 import type { AuthRequest } from './auth.js';
+
+const CATEGORIES: readonly Category[] = ['Work', 'Learning', 'Health', 'Travel', 'Personal'];
 
 export interface OpenSlot {
   date: string;

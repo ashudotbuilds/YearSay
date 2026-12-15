@@ -287,12 +287,67 @@ export function useCalendarStore(options?: UseCalendarStoreOptions) {
         body: JSON.stringify({ date, title, category, slot }),
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) {
+        console.error('[YearSay] Failed to create task:', res.status, await res.text());
+        return false;
+      }
       const created: DayTask = await res.json();
       setTasks((prev) => [...prev, created]);
       return true;
     },
     [tasks, isAuthenticated, resolveToken]
+  );
+
+  const addTasksBatch = useCallback(
+    async (
+      drafts: Array<{ date: string; title: string; category: Category; slot?: 1 | 2 }>
+    ): Promise<boolean> => {
+      if (drafts.length === 0) return true;
+
+      if (!isAuthenticated) {
+        setTasks((prev) => {
+          const next = [...prev];
+          for (const draft of drafts) {
+            const dayTasks = next.filter((t) => t.date === draft.date);
+            if (dayTasks.length >= MAX_TASKS_PER_DAY) continue;
+            const slot: 1 | 2 = dayTasks.some((t) => t.slot === 1) ? 2 : 1;
+            next.push({
+              id: generateId(),
+              date: draft.date,
+              title: draft.title,
+              category: draft.category,
+              slot,
+              completed: false,
+            });
+          }
+          return next;
+        });
+        return true;
+      }
+
+      const authToken = await resolveToken();
+      if (!authToken) return false;
+
+      const res = await fetch('/api/tasks/batch', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ tasks: drafts }),
+      });
+
+      if (!res.ok) {
+        console.error('[YearSay] Batch task insert failed:', res.status, await res.text());
+        return false;
+      }
+      const data = (await res.json()) as { tasks?: DayTask[] };
+      if (Array.isArray(data.tasks)) {
+        setTasks((prev) => [...prev, ...data.tasks!]);
+      }
+      return true;
+    },
+    [isAuthenticated, resolveToken]
   );
 
   const toggleTask = useCallback(
@@ -395,6 +450,7 @@ export function useCalendarStore(options?: UseCalendarStoreOptions) {
     toggleGoal,
     deleteGoal,
     addTask,
+    addTasksBatch,
     toggleTask,
     deleteTask,
     login,

@@ -115,6 +115,7 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
     toggleGoal,
     deleteGoal,
     addTask,
+    addTasksBatch,
     toggleTask,
     deleteTask,
   } = useCalendarStore({ getToken, isSignedIn });
@@ -298,9 +299,7 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
         openSlots={openSlots}
         quarterGoals={activeQuarterGoals}
         onCommitTasks={async (drafts) => {
-          for (const draft of drafts) {
-            await addTask(draft.date, draft.title, draft.category);
-          }
+          await addTasksBatch(drafts);
         }}
       />
     </div>

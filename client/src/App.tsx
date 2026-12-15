@@ -15,30 +15,44 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'topbar-progress',
     target: '[data-tour="topbar-progress"]',
-    title: 'Year progress at a glance',
+    title: 'Year progress & runway',
     description:
-      'Track the current week, days remaining, and how much of the year has passed.',
+      'Track the current week (W1–W53), days left in the year, and overall pace at a glance.',
+  },
+  {
+    id: 'quick-sketch',
+    target: '[data-tour="quick-sketch"]',
+    title: 'AI Quick-Sketch (⌘K)',
+    description:
+      'Jot tasks in plain English like "System design sat & sun" or "Gym mon & thu" — AI splits, categorizes, and previews them before inking.',
   },
   {
     id: 'quarter-goals',
     target: '[data-tour="quarter-goals"]',
-    title: 'Quarterly goals',
+    title: '4 × 3 Quarterly goals',
     description:
-      'Set up to three key goals per quarter and check them off as you make progress.',
+      'Cap each quarter at 3 focused goals so you can pace big skills (like 2 quarters for Web Dev, 1 for DSA) without burnout.',
   },
   {
     id: 'category-filter',
     target: '[data-tour="category-filter"]',
-    title: 'Filter by category',
+    title: 'Category markers',
     description:
-      'Toggle categories on or off to focus your calendar view on what matters right now.',
+      'Toggle Work, Learning, Health, Travel, or Personal markers to highlight what matters across your entire year.',
   },
   {
     id: 'quarter-grid',
     target: '[data-tour="quarter-grid"]',
-    title: 'Full-year week grid',
+    title: 'Full-year canvas & daily slots',
     description:
-      'See all four quarters together and click any day to add, complete, or manage tasks.',
+      'See all 4 quarters with remaining days per quarter, and click any day cell to add up to 2 key tasks.',
+  },
+  {
+    id: 'topbar-actions',
+    target: '[data-tour="topbar-actions"]',
+    title: 'Sync, theme & Why YearSay?',
+    description:
+      'Sign in with Google to save permanently to the cloud, toggle Light/Dark mode, or read Why YearSay? anytime.',
   },
 ];
 

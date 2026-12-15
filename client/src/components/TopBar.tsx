@@ -177,6 +177,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           {onOpenSketch && (
             <button
               type="button"
+              data-tour="quick-sketch"
               onClick={onOpenSketch}
               title="Quick Sketch (Ctrl+K / Cmd+K)"
               className="sketch-radius-0 sketch-shadow-sm font-hand inline-flex items-center gap-1.5 border border-[var(--accent)]/70 bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-primary)] transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
@@ -188,31 +189,33 @@ export const TopBar: React.FC<TopBarProps> = ({
               </kbd>
             </button>
           )}
-          <button
-            type="button"
-            onClick={onOpenWhy}
-            className="sketch-radius-0 sketch-shadow-sm font-hand border border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
-          >
-            Why YearSay?
-          </button>
-          <button
-            type="button"
-            onClick={onStartTour}
-            aria-label="Start walkthrough"
-            title="Quick tour"
-            className="sketch-radius-1 sketch-shadow-sm border border-[var(--rule-strong)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
-          >
-            <HelpCircle className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="sketch-radius-1 sketch-shadow-sm border border-[var(--rule-strong)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
-          >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-          </button>
-          {authControls}
+          <div data-tour="topbar-actions" className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenWhy}
+              className="sketch-radius-0 sketch-shadow-sm font-hand border border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              Why YearSay?
+            </button>
+            <button
+              type="button"
+              onClick={onStartTour}
+              aria-label="Start walkthrough"
+              title="Quick tour"
+              className="sketch-radius-1 sketch-shadow-sm border border-[var(--rule-strong)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="sketch-radius-1 sketch-shadow-sm border border-[var(--rule-strong)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
+            {authControls}
+          </div>
         </div>
       </div>
     </header>

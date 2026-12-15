@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://yearsay.onrender.com/api/$1"
+    }
+  ]
+}

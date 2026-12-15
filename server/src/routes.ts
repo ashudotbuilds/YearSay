@@ -47,7 +47,7 @@ export function createApp(pool: pg.Pool): express.Express {
   }
   const requireAuth = createRequireAuth(pool);
 
-  app.get('/api/health', async (_req, res) => {
+  const healthHandler: express.RequestHandler = async (_req, res) => {
     try {
       await pool.query('SELECT 1');
       res.json({
@@ -55,10 +55,16 @@ export function createApp(pool: pg.Pool): express.Express {
         postgres: true,
         realtime: Boolean(process.env.NEON_REALTIME_URL && process.env.NEON_REALTIME_SECRET),
       });
-    } catch (err) {
+    } catch {
       res.status(500).json({ ok: false, error: 'Database connection failed' });
     }
+  };
+
+  app.get('/', (_req, res) => {
+    res.json({ ok: true, service: 'yearsay-api' });
   });
+  app.get('/health', healthHandler);
+  app.get('/api/health', healthHandler);
 
   app.get('/api/realtime/status', (_req, res) => {
     res.json({

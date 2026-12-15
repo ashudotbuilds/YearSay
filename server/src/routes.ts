@@ -54,6 +54,7 @@ export function createApp(pool: pg.Pool): express.Express {
         ok: true,
         postgres: true,
         realtime: Boolean(process.env.NEON_REALTIME_URL && process.env.NEON_REALTIME_SECRET),
+        clerkConfigured: Boolean(process.env.CLERK_SECRET_KEY && process.env.CLERK_PUBLISHABLE_KEY),
       });
     } catch {
       res.status(500).json({ ok: false, error: 'Database connection failed' });

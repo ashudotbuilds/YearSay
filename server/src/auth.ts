@@ -101,7 +101,9 @@ export function createRequireAuth(pool?: pg.Pool): RequestHandler {
           next();
           return;
         }
-      } catch {
+        console.warn('[Auth] Clerk getAuth had no userId');
+      } catch (err) {
+        console.warn('[Auth] Clerk auth error:', err instanceof Error ? err.message : err);
         // Fall through to Bearer JWT verification
       }
     }

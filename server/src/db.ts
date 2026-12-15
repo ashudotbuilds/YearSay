@@ -43,5 +43,10 @@ export async function initDb(pool: pg.Pool): Promise<void> {
 
     CREATE UNIQUE INDEX IF NOT EXISTS day_tasks_user_date_slot_idx
       ON day_tasks (user_id, date, slot);
+
+    CREATE TABLE IF NOT EXISTS site_visitors (
+      visitor_id TEXT PRIMARY KEY,
+      first_seen_at TIMESTAMPTZ DEFAULT NOW()
+    );
   `);
 }

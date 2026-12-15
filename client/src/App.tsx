@@ -68,6 +68,7 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [whyOpen, setWhyOpen] = useState(false);
   const [sketchOpen, setSketchOpen] = useState(false);
+  const [visitorCount, setVisitorCount] = useState<number | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('yearsay_theme');
@@ -157,6 +158,33 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
   const handleJumpToCurrentWeek = () => {
     setYear(currentYear);
   };
+
+  useEffect(() => {
+    const key = 'yearsay_visitor_id';
+    let visitorId = localStorage.getItem(key);
+    if (!visitorId) {
+      visitorId =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `v_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(key, visitorId);
+    }
+
+    fetch('/api/visitors/hit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visitorId }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { count?: number } | null) => {
+        if (typeof data?.count === 'number') {
+          setVisitorCount(data.count);
+        }
+      })
+      .catch(() => {
+        // Ignore network errors when backend is offline
+      });
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -263,6 +291,11 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
         >
           Ashutosh Singh
         </a>
+        {visitorCount !== null && (
+          <span className="font-mono-tabular ml-2 text-[var(--ink-muted)]">
+            · {visitorCount.toLocaleString()} {visitorCount === 1 ? 'visitor' : 'visitors'}
+          </span>
+        )}
       </footer>
 
       <DayTaskModal

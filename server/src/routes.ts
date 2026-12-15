@@ -74,6 +74,34 @@ export function createApp(pool: pg.Pool): express.Express {
     });
   });
 
+  app.get('/api/visitors/count', async (_req, res) => {
+    try {
+      const result = await pool.query('SELECT COUNT(*)::int AS count FROM site_visitors');
+      res.json({ count: Number(result.rows[0]?.count ?? 0) });
+    } catch {
+      res.status(500).json({ error: 'Failed to load visitor count' });
+    }
+  });
+
+  app.post('/api/visitors/hit', async (req, res) => {
+    const rawId = req.body?.visitorId;
+    const visitorId = typeof rawId === 'string' ? rawId.trim().slice(0, 64) : '';
+    if (!visitorId) {
+      res.status(400).json({ error: 'visitorId is required' });
+      return;
+    }
+    try {
+      await pool.query(
+        'INSERT INTO site_visitors (visitor_id) VALUES ($1) ON CONFLICT (visitor_id) DO NOTHING',
+        [visitorId]
+      );
+      const result = await pool.query('SELECT COUNT(*)::int AS count FROM site_visitors');
+      res.json({ count: Number(result.rows[0]?.count ?? 0) });
+    } catch {
+      res.status(500).json({ error: 'Failed to record visitor' });
+    }
+  });
+
   app.post('/api/auth/register', async (req, res) => {
     const { email, password, name } = req.body ?? {};
     if (!email || !password || !name) {

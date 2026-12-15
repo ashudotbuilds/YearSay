@@ -229,16 +229,34 @@ export const QuickSketchModal: React.FC<QuickSketchModalProps> = ({
         }),
       });
 
+      if (res.status === 429) {
+        setDrafts([]);
+        setError('Too many sketch requests. Please wait a minute.');
+        return;
+      }
+
       if (!res.ok) {
         throw new Error('Sketch API unavailable');
       }
 
       const data = (await res.json()) as {
         drafts?: SketchDraft[];
+        rejected?: boolean;
+        reason?: string;
         usedFallback?: boolean;
       };
       if (!Array.isArray(data.drafts)) {
         throw new Error('Invalid sketch response');
+      }
+
+      if (data.rejected) {
+        setDrafts([]);
+        setUsedFallback(false);
+        setError(
+          data.reason ||
+            "Quick-Sketch only schedules actionable tasks & plans — try something like 'Graph DP Tue & Thu, gym Sat'."
+        );
+        return;
       }
 
       setDrafts(data.drafts);

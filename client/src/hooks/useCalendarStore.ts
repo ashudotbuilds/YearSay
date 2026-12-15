@@ -1,5 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { DayTask, QuarterlyGoal, User, Category, AuthResponse } from '../../../shared/types';
+
+export interface UseCalendarStoreOptions {
+  getToken?: () => Promise<string | null>;
+  isSignedIn?: boolean;
+}
 
 const GOALS_KEY = 'yearsay_goals';
 const TASKS_KEY = 'yearsay_tasks';
@@ -34,7 +39,10 @@ function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export function useCalendarStore() {
+export function useCalendarStore(options?: UseCalendarStoreOptions) {
+  const getClerkToken = options?.getToken;
+  const isClerkSignedIn = Boolean(options?.isSignedIn && getClerkToken);
+
   const [token, setToken] = useState<string | null>(() => readStorage<string | null>(TOKEN_KEY, null));
   const [user, setUser] = useState<User | null>(() => readStorage<User | null>(USER_KEY, null));
   const [goals, setGoals] = useState<QuarterlyGoal[]>(() =>
@@ -44,204 +52,28 @@ export function useCalendarStore() {
     readStorage<DayTask[]>(TASKS_KEY, [])
   );
 
+  const isAuthenticated = Boolean(token || isClerkSignedIn);
+  const wasClerkSignedInRef = useRef(isClerkSignedIn);
+
+  const resolveToken = useCallback(async (): Promise<string | null> => {
+    if (isClerkSignedIn && getClerkToken) {
+      return getClerkToken();
+    }
+    return token;
+  }, [isClerkSignedIn, getClerkToken, token]);
+
   // Persist guest data to localStorage when not authenticated
   useEffect(() => {
-    if (!token) {
+    if (!isAuthenticated) {
       writeStorage(GOALS_KEY, goals);
     }
-  }, [goals, token]);
+  }, [goals, isAuthenticated]);
 
   useEffect(() => {
-    if (!token) {
+    if (!isAuthenticated) {
       writeStorage(TASKS_KEY, tasks);
     }
-  }, [tasks, token]);
-
-  // Fetch remote data when token is present
-  useEffect(() => {
-    if (!token) return;
-
-    const headers = { Authorization: `Bearer ${token}` };
-    let cancelled = false;
-
-    Promise.all([
-      fetch('/api/goals', { headers }).then((r) => (r.ok ? r.json() : [])),
-      fetch('/api/tasks', { headers }).then((r) => (r.ok ? r.json() : [])),
-    ])
-      .then(([remoteGoals, remoteTasks]) => {
-        if (cancelled) return;
-        if (Array.isArray(remoteGoals)) setGoals(remoteGoals);
-        if (Array.isArray(remoteTasks)) setTasks(remoteTasks);
-      })
-      .catch(() => {
-        // Keep existing state on network failure
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
-
-  const addGoal = useCallback(
-    async (year: number, quarter: 1 | 2 | 3 | 4, title: string): Promise<boolean> => {
-      const existing = goals.filter((g) => g.year === year && g.quarter === quarter);
-      if (existing.length >= MAX_GOALS_PER_QUARTER) {
-        return false;
-      }
-
-      const newGoal: QuarterlyGoal = {
-        id: generateId(),
-        year,
-        quarter,
-        title,
-        completed: false,
-      };
-
-      if (!token) {
-        setGoals((prev) => {
-          const count = prev.filter((g) => g.year === year && g.quarter === quarter).length;
-          if (count >= MAX_GOALS_PER_QUARTER) return prev;
-          return [...prev, newGoal];
-        });
-        return true;
-      }
-
-      const res = await fetch('/api/goals', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ year, quarter, title }),
-      });
-
-      if (!res.ok) return false;
-      const created: QuarterlyGoal = await res.json();
-      setGoals((prev) => [...prev, created]);
-      return true;
-    },
-    [goals, token]
-  );
-
-  const toggleGoal = useCallback(
-    async (id: string): Promise<void> => {
-      const target = goals.find((g) => g.id === id);
-      if (!target) return;
-
-      const nextCompleted = !target.completed;
-      setGoals((prev) =>
-        prev.map((g) => (g.id === id ? { ...g, completed: nextCompleted } : g))
-      );
-
-      if (token) {
-        await fetch(`/api/goals/${id}`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ completed: nextCompleted }),
-        });
-      }
-    },
-    [goals, token]
-  );
-
-  const deleteGoal = useCallback(
-    async (id: string): Promise<void> => {
-      setGoals((prev) => prev.filter((g) => g.id !== id));
-
-      if (token) {
-        await fetch(`/api/goals/${id}`, {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      }
-    },
-    [token]
-  );
-
-  const addTask = useCallback(
-    async (date: string, title: string, category: Category): Promise<boolean> => {
-      const existing = tasks.filter((t) => t.date === date);
-      if (existing.length >= MAX_TASKS_PER_DAY) {
-        return false;
-      }
-
-      const slot: 1 | 2 = existing.some((t) => t.slot === 1) ? 2 : 1;
-      const newTask: DayTask = {
-        id: generateId(),
-        date,
-        title,
-        category,
-        slot,
-        completed: false,
-      };
-
-      if (!token) {
-        setTasks((prev) => {
-          const dayTasks = prev.filter((t) => t.date === date);
-          if (dayTasks.length >= MAX_TASKS_PER_DAY) return prev;
-          const computedSlot: 1 | 2 = dayTasks.some((t) => t.slot === 1) ? 2 : 1;
-          return [...prev, { ...newTask, slot: computedSlot }];
-        });
-        return true;
-      }
-
-      const res = await fetch('/api/tasks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ date, title, category, slot }),
-      });
-
-      if (!res.ok) return false;
-      const created: DayTask = await res.json();
-      setTasks((prev) => [...prev, created]);
-      return true;
-    },
-    [tasks, token]
-  );
-
-  const toggleTask = useCallback(
-    async (id: string): Promise<void> => {
-      const target = tasks.find((t) => t.id === id);
-      if (!target) return;
-
-      const nextCompleted = !target.completed;
-      setTasks((prev) =>
-        prev.map((t) => (t.id === id ? { ...t, completed: nextCompleted } : t))
-      );
-
-      if (token) {
-        await fetch(`/api/tasks/${id}`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ completed: nextCompleted }),
-        });
-      }
-    },
-    [tasks, token]
-  );
-
-  const deleteTask = useCallback(
-    async (id: string): Promise<void> => {
-      setTasks((prev) => prev.filter((t) => t.id !== id));
-
-      if (token) {
-        await fetch(`/api/tasks/${id}`, {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      }
-    },
-    [token]
-  );
+  }, [tasks, isAuthenticated]);
 
   const syncGuestData = useCallback(
     async (authToken: string): Promise<void> => {
@@ -265,6 +97,244 @@ export function useCalendarStore() {
       }
     },
     []
+  );
+
+  // Handle Clerk sign-in / sign-out transitions and remote data fetch
+  useEffect(() => {
+    if (!isClerkSignedIn || !getClerkToken) {
+      if (wasClerkSignedInRef.current) {
+        wasClerkSignedInRef.current = false;
+        setGoals(readStorage<QuarterlyGoal[]>(GOALS_KEY, []));
+        setTasks(readStorage<DayTask[]>(TASKS_KEY, []));
+      }
+      return;
+    }
+
+    wasClerkSignedInRef.current = true;
+    let cancelled = false;
+
+    (async () => {
+      const authToken = await getClerkToken();
+      if (!authToken || cancelled) return;
+
+      await syncGuestData(authToken);
+      if (cancelled) return;
+
+      const headers = { Authorization: `Bearer ${authToken}` };
+      const [remoteGoals, remoteTasks] = await Promise.all([
+        fetch('/api/goals', { headers }).then((r) => (r.ok ? r.json() : [])),
+        fetch('/api/tasks', { headers }).then((r) => (r.ok ? r.json() : [])),
+      ]);
+      if (cancelled) return;
+      if (Array.isArray(remoteGoals)) setGoals(remoteGoals);
+      if (Array.isArray(remoteTasks)) setTasks(remoteTasks);
+    })().catch(() => {
+      // Keep existing state on network failure
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isClerkSignedIn, getClerkToken, syncGuestData]);
+
+  // Fetch remote data when legacy JWT token is present
+  useEffect(() => {
+    if (!token || isClerkSignedIn) return;
+
+    const headers = { Authorization: `Bearer ${token}` };
+    let cancelled = false;
+
+    Promise.all([
+      fetch('/api/goals', { headers }).then((r) => (r.ok ? r.json() : [])),
+      fetch('/api/tasks', { headers }).then((r) => (r.ok ? r.json() : [])),
+    ])
+      .then(([remoteGoals, remoteTasks]) => {
+        if (cancelled) return;
+        if (Array.isArray(remoteGoals)) setGoals(remoteGoals);
+        if (Array.isArray(remoteTasks)) setTasks(remoteTasks);
+      })
+      .catch(() => {
+        // Keep existing state on network failure
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token, isClerkSignedIn]);
+
+  const addGoal = useCallback(
+    async (year: number, quarter: 1 | 2 | 3 | 4, title: string): Promise<boolean> => {
+      const existing = goals.filter((g) => g.year === year && g.quarter === quarter);
+      if (existing.length >= MAX_GOALS_PER_QUARTER) {
+        return false;
+      }
+
+      const newGoal: QuarterlyGoal = {
+        id: generateId(),
+        year,
+        quarter,
+        title,
+        completed: false,
+      };
+
+      if (!isAuthenticated) {
+        setGoals((prev) => {
+          const count = prev.filter((g) => g.year === year && g.quarter === quarter).length;
+          if (count >= MAX_GOALS_PER_QUARTER) return prev;
+          return [...prev, newGoal];
+        });
+        return true;
+      }
+
+      const authToken = await resolveToken();
+      if (!authToken) return false;
+
+      const res = await fetch('/api/goals', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ year, quarter, title }),
+      });
+
+      if (!res.ok) return false;
+      const created: QuarterlyGoal = await res.json();
+      setGoals((prev) => [...prev, created]);
+      return true;
+    },
+    [goals, isAuthenticated, resolveToken]
+  );
+
+  const toggleGoal = useCallback(
+    async (id: string): Promise<void> => {
+      const target = goals.find((g) => g.id === id);
+      if (!target) return;
+
+      const nextCompleted = !target.completed;
+      setGoals((prev) =>
+        prev.map((g) => (g.id === id ? { ...g, completed: nextCompleted } : g))
+      );
+
+      if (isAuthenticated) {
+        const authToken = await resolveToken();
+        if (!authToken) return;
+        await fetch(`/api/goals/${id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${authToken}`,
+          },
+          body: JSON.stringify({ completed: nextCompleted }),
+        });
+      }
+    },
+    [goals, isAuthenticated, resolveToken]
+  );
+
+  const deleteGoal = useCallback(
+    async (id: string): Promise<void> => {
+      setGoals((prev) => prev.filter((g) => g.id !== id));
+
+      if (isAuthenticated) {
+        const authToken = await resolveToken();
+        if (!authToken) return;
+        await fetch(`/api/goals/${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${authToken}` },
+        });
+      }
+    },
+    [isAuthenticated, resolveToken]
+  );
+
+  const addTask = useCallback(
+    async (date: string, title: string, category: Category): Promise<boolean> => {
+      const existing = tasks.filter((t) => t.date === date);
+      if (existing.length >= MAX_TASKS_PER_DAY) {
+        return false;
+      }
+
+      const slot: 1 | 2 = existing.some((t) => t.slot === 1) ? 2 : 1;
+      const newTask: DayTask = {
+        id: generateId(),
+        date,
+        title,
+        category,
+        slot,
+        completed: false,
+      };
+
+      if (!isAuthenticated) {
+        setTasks((prev) => {
+          const dayTasks = prev.filter((t) => t.date === date);
+          if (dayTasks.length >= MAX_TASKS_PER_DAY) return prev;
+          const computedSlot: 1 | 2 = dayTasks.some((t) => t.slot === 1) ? 2 : 1;
+          return [...prev, { ...newTask, slot: computedSlot }];
+        });
+        return true;
+      }
+
+      const authToken = await resolveToken();
+      if (!authToken) return false;
+
+      const res = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ date, title, category, slot }),
+      });
+
+      if (!res.ok) return false;
+      const created: DayTask = await res.json();
+      setTasks((prev) => [...prev, created]);
+      return true;
+    },
+    [tasks, isAuthenticated, resolveToken]
+  );
+
+  const toggleTask = useCallback(
+    async (id: string): Promise<void> => {
+      const target = tasks.find((t) => t.id === id);
+      if (!target) return;
+
+      const nextCompleted = !target.completed;
+      setTasks((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, completed: nextCompleted } : t))
+      );
+
+      if (isAuthenticated) {
+        const authToken = await resolveToken();
+        if (!authToken) return;
+        await fetch(`/api/tasks/${id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${authToken}`,
+          },
+          body: JSON.stringify({ completed: nextCompleted }),
+        });
+      }
+    },
+    [tasks, isAuthenticated, resolveToken]
+  );
+
+  const deleteTask = useCallback(
+    async (id: string): Promise<void> => {
+      setTasks((prev) => prev.filter((t) => t.id !== id));
+
+      if (isAuthenticated) {
+        const authToken = await resolveToken();
+        if (!authToken) return;
+        await fetch(`/api/tasks/${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${authToken}` },
+        });
+      }
+    },
+    [isAuthenticated, resolveToken]
   );
 
   const login = useCallback(

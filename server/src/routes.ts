@@ -1,13 +1,15 @@
 import express from 'express';
 import cors from 'cors';
+import { clerkMiddleware } from '@clerk/express';
 import type pg from 'pg';
 import {
   hashPassword,
   verifyPassword,
   signToken,
-  requireAuth,
+  createRequireAuth,
   type AuthRequest,
 } from './auth.js';
+import { createAiSketchRouter } from './aiSketch.js';
 import type {
   AuthResponse,
   DayTask,
@@ -40,9 +42,29 @@ export function createApp(pool: pg.Pool): express.Express {
   const app = express();
   app.use(cors());
   app.use(express.json());
+  if (process.env.CLERK_SECRET_KEY) {
+    app.use(clerkMiddleware());
+  }
+  const requireAuth = createRequireAuth(pool);
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true });
+  app.get('/api/health', async (_req, res) => {
+    try {
+      await pool.query('SELECT 1');
+      res.json({
+        ok: true,
+        postgres: true,
+        realtime: Boolean(process.env.NEON_REALTIME_URL && process.env.NEON_REALTIME_SECRET),
+      });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: 'Database connection failed' });
+    }
+  });
+
+  app.get('/api/realtime/status', (_req, res) => {
+    res.json({
+      configured: Boolean(process.env.NEON_REALTIME_URL && process.env.NEON_REALTIME_SECRET),
+      url: process.env.NEON_REALTIME_URL ?? null,
+    });
   });
 
   app.post('/api/auth/register', async (req, res) => {
@@ -293,6 +315,8 @@ export function createApp(pool: pg.Pool): express.Express {
 
     res.json({ goals: syncedGoals, tasks: syncedTasks });
   });
+
+  app.use(createAiSketchRouter(pool, requireAuth));
 
   return app;
 }

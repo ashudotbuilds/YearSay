@@ -9,6 +9,7 @@ import { QuarterGrid } from './components/QuarterGrid';
 import { DayTaskModal } from './components/DayTaskModal';
 import { SpotlightTour, TourStep } from './components/SpotlightTour';
 import { WhyYearSayModal } from './components/WhyYearSayModal';
+import { QuickSketchModal } from './components/QuickSketchModal';
 
 const TOUR_STEPS: TourStep[] = [
   {
@@ -41,11 +42,18 @@ const TOUR_STEPS: TourStep[] = [
   },
 ];
 
-export default function App() {
+export interface AppProps {
+  getToken?: () => Promise<string | null>;
+  isSignedIn?: boolean;
+  authControls?: React.ReactNode;
+}
+
+export default function App({ getToken, isSignedIn, authControls }: AppProps = {}) {
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [whyOpen, setWhyOpen] = useState(false);
+  const [sketchOpen, setSketchOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('yearsay_theme');
@@ -95,7 +103,7 @@ export default function App() {
     addTask,
     toggleTask,
     deleteTask,
-  } = useCalendarStore();
+  } = useCalendarStore({ getToken, isSignedIn });
 
   const quarters = useMemo(() => getYearQuarters(year), [year]);
   const progress = useMemo(() => getYearProgress(year), [year]);
@@ -135,6 +143,48 @@ export default function App() {
     setYear(currentYear);
   };
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSketchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const todayStr = useMemo(() => {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }, []);
+
+  const openSlots = useMemo(() => {
+    const slots: Array<{ date: string; freeSlots: (1 | 2)[] }> = [];
+    const base = new Date();
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const existing = tasksByDate[date] ?? [];
+      const used = new Set(existing.map((t) => t.slot));
+      const freeSlots: (1 | 2)[] = [];
+      if (!used.has(1)) freeSlots.push(1);
+      if (!used.has(2)) freeSlots.push(2);
+      if (freeSlots.length > 0) slots.push({ date, freeSlots });
+    }
+    return slots;
+  }, [tasksByDate]);
+
+  const activeQuarterGoals = useMemo(() => {
+    const currentQ = (Math.floor(new Date().getMonth() / 3) + 1) as 1 | 2 | 3 | 4;
+    return goals
+      .filter((g) => g.year === year && g.quarter === currentQ && !g.completed)
+      .map((g) => g.title);
+  }, [goals, year]);
+
   const selectedDateTasks = useMemo(
     () => (selectedDate ? tasksByDate[selectedDate] ?? [] : []),
     [tasksByDate, selectedDate]
@@ -151,6 +201,8 @@ export default function App() {
         onToggleTheme={handleToggleTheme}
         onStartTour={() => setTourOpen(true)}
         onOpenWhy={() => setWhyOpen(true)}
+        onOpenSketch={() => setSketchOpen(true)}
+        authControls={authControls}
       />
 
       <div className="mx-auto flex w-full max-w-[1800px] flex-1 min-h-0 flex-col gap-4 p-3 sm:p-4 lg:flex-row 2xl:p-3">
@@ -223,6 +275,19 @@ export default function App() {
         isOpen={whyOpen}
         onClose={() => setWhyOpen(false)}
         onStartTour={() => setTourOpen(true)}
+      />
+
+      <QuickSketchModal
+        isOpen={sketchOpen}
+        onClose={() => setSketchOpen(false)}
+        today={todayStr}
+        openSlots={openSlots}
+        quarterGoals={activeQuarterGoals}
+        onCommitTasks={async (drafts) => {
+          for (const draft of drafts) {
+            await addTask(draft.date, draft.title, draft.category);
+          }
+        }}
       />
     </div>
   );

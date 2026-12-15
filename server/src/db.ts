@@ -12,9 +12,13 @@ export async function initDb(pool: pg.Pool): Promise<void> {
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       email TEXT UNIQUE NOT NULL,
       name TEXT NOT NULL,
-      password_hash TEXT NOT NULL,
+      password_hash TEXT,
+      clerk_id TEXT UNIQUE,
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS clerk_id TEXT UNIQUE;
+    ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
 
     CREATE TABLE IF NOT EXISTS quarterly_goals (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -36,5 +40,8 @@ export async function initDb(pool: pg.Pool): Promise<void> {
       completed BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS day_tasks_user_date_slot_idx
+      ON day_tasks (user_id, date, slot);
   `);
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, HelpCircle, Moon, Sun } from 'lucide-react';
+import { ChevronLeft, ChevronRight, HelpCircle, Moon, Sparkles, Sun } from 'lucide-react';
 
 export interface YearProgress {
   currentWeek: number;
@@ -22,6 +22,8 @@ export interface TopBarProps {
   onToggleTheme: () => void;
   onStartTour: () => void;
   onOpenWhy: () => void;
+  onOpenSketch?: () => void;
+  authControls?: React.ReactNode;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -33,6 +35,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleTheme,
   onStartTour,
   onOpenWhy,
+  onOpenSketch,
+  authControls,
 }) => {
   const clampedPercent = Math.min(100, Math.max(0, progress.percentGone));
 
@@ -168,8 +172,22 @@ export const TopBar: React.FC<TopBarProps> = ({
           </span>
         </div>
 
-        {/* Right: Why YearSay + Quick tour + Theme toggle */}
+        {/* Right: Quick Sketch + Why YearSay + Quick tour + Theme toggle + Auth */}
         <div className="flex min-w-0 items-center gap-2">
+          {onOpenSketch && (
+            <button
+              type="button"
+              onClick={onOpenSketch}
+              title="Quick Sketch (Ctrl+K / Cmd+K)"
+              className="sketch-radius-0 sketch-shadow-sm font-hand inline-flex items-center gap-1.5 border border-[var(--accent)]/70 bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-primary)] transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+              <span>Quick Sketch</span>
+              <kbd className="font-mono-tabular hidden sm:inline text-[9px] text-[var(--ink-muted)]">
+                ⌘K
+              </kbd>
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenWhy}
@@ -194,6 +212,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           >
             {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
+          {authControls}
         </div>
       </div>
     </header>

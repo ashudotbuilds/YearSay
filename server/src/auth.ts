@@ -1,12 +1,15 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import type { Request, Response, NextFunction } from 'express';
+import { clerkClient, getAuth } from '@clerk/express';
+import type pg from 'pg';
+import type { Request, Response, NextFunction, RequestHandler } from 'express';
 import type { User } from '../../shared/types.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
 
 export interface AuthRequest extends Request {
   user?: User;
+  userId?: string;
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -37,18 +40,88 @@ export function verifyToken(token: string): User {
   };
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
-  const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Missing or invalid authorization header' });
-    return;
+async function upsertClerkUser(pool: pg.Pool, clerkUserId: string): Promise<User> {
+  const existing = await pool.query(
+    'SELECT id, email, name FROM users WHERE clerk_id = $1',
+    [clerkUserId]
+  );
+  if (existing.rows.length > 0) {
+    const row = existing.rows[0];
+    return { id: String(row.id), email: String(row.email), name: String(row.name) };
   }
 
-  const token = header.slice('Bearer '.length).trim();
+  let email = `${clerkUserId}@clerk.local`;
+  let name = 'Clerk User';
   try {
-    req.user = verifyToken(token);
-    next();
+    const clerkUser = await clerkClient.users.getUser(clerkUserId);
+    const primaryEmail =
+      clerkUser.emailAddresses?.find((e) => e.id === clerkUser.primaryEmailAddressId)
+        ?.emailAddress ?? clerkUser.emailAddresses?.[0]?.emailAddress;
+    if (primaryEmail) {
+      email = primaryEmail.trim().toLowerCase();
+    }
+    const fullName = [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ').trim();
+    name = fullName || clerkUser.username || email.split('@')[0] || 'Clerk User';
   } catch {
-    res.status(401).json({ error: 'Invalid or expired token' });
+    // Fall back to deterministic placeholder if Clerk API lookup is unavailable
+  }
+
+  try {
+    const inserted = await pool.query(
+      `INSERT INTO users (email, name, clerk_id)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (email) DO UPDATE SET clerk_id = EXCLUDED.clerk_id
+       RETURNING id, email, name`,
+      [email, name, clerkUserId]
+    );
+    const row = inserted.rows[0];
+    return { id: String(row.id), email: String(row.email), name: String(row.name) };
+  } catch {
+    const retry = await pool.query(
+      'SELECT id, email, name FROM users WHERE clerk_id = $1',
+      [clerkUserId]
+    );
+    if (retry.rows.length > 0) {
+      const row = retry.rows[0];
+      return { id: String(row.id), email: String(row.email), name: String(row.name) };
+    }
+    throw new Error('Failed to upsert Clerk user');
   }
 }
+
+export function createRequireAuth(pool?: pg.Pool): RequestHandler {
+  return async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+    if (process.env.CLERK_SECRET_KEY && pool) {
+      try {
+        const clerkAuth = getAuth(req);
+        if (clerkAuth?.userId) {
+          const user = await upsertClerkUser(pool, clerkAuth.userId);
+          req.user = user;
+          req.userId = user.id;
+          next();
+          return;
+        }
+      } catch {
+        // Fall through to Bearer JWT verification
+      }
+    }
+
+    const header = req.headers.authorization;
+    if (!header || !header.startsWith('Bearer ')) {
+      res.status(401).json({ error: 'Missing or invalid authorization header' });
+      return;
+    }
+
+    const token = header.slice('Bearer '.length).trim();
+    try {
+      const user = verifyToken(token);
+      req.user = user;
+      req.userId = user.id;
+      next();
+    } catch {
+      res.status(401).json({ error: 'Invalid or expired token' });
+    }
+  };
+}
+
+export const requireAuth: RequestHandler = createRequireAuth();

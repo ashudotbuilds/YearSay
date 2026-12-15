@@ -263,9 +263,10 @@ async function callLlmSketch(
   openSlots: OpenSlot[],
   quarterGoals: string[]
 ): Promise<SketchDraft[] | null> {
+  const anthropicKey = process.env.ANTHROPIC_API_KEY;
   const openAiKey = process.env.OPENAI_API_KEY;
   const geminiKey = process.env.GEMINI_API_KEY;
-  if (!openAiKey && !geminiKey) return null;
+  if (!anthropicKey && !openAiKey && !geminiKey) return null;
 
   const systemPrompt = [
     'You are a concise calendar task parser.',
@@ -286,6 +287,36 @@ async function callLlmSketch(
   });
 
   try {
+    if (anthropicKey) {
+      const model = process.env.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001';
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': anthropicKey,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 512,
+          temperature: 0.2,
+          system: `${systemPrompt}\nRespond with raw JSON only, no markdown fences.`,
+          messages: [{ role: 'user', content: userPrompt }],
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        content?: Array<{ type?: string; text?: string }>;
+      };
+      const textBlock = data.content?.find((b) => b.type === 'text')?.text ?? '';
+      const cleaned = textBlock.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      if (!cleaned) return null;
+      const parsed = JSON.parse(cleaned) as { drafts?: unknown };
+      const drafts = sanitizeLlmDrafts(parsed.drafts, openSlots);
+      return drafts.length > 0 ? drafts : null;
+    }
+
     if (openAiKey) {
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',

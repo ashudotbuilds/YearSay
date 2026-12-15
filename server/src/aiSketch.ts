@@ -273,16 +273,25 @@ async function callLlmSketch(
     'Split the user note into concrete tasks and assign each to an open (date, slot) from openSlots.',
     'Rules:',
     '- Return JSON: { "drafts": [{ "title": string, "category": string, "date": "YYYY-MM-DD", "slot": 1 | 2 }] }',
+    '- If a task mentions multiple days (e.g. "sat sunday", "tue & thu", "next 3 days", "every day this week"), create a SEPARATE draft for EACH mentioned day.',
     '- title must be <= 60 characters.',
     `- category must be one of: ${CATEGORIES.join(', ')}.`,
     '- Every (date, slot) MUST strictly exist in openSlots and never be used twice.',
     '- Never exceed 2 tasks per date.',
   ].join('\n');
 
+  const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const slotsWithDay = openSlots.map((s) => ({
+    date: s.date,
+    weekday: WEEKDAY_SHORT[getUtcDayOfWeek(s.date)],
+    freeSlots: s.freeSlots,
+  }));
+
   const userPrompt = JSON.stringify({
     today,
+    todayWeekday: WEEKDAY_SHORT[getUtcDayOfWeek(today)],
     text,
-    openSlots,
+    openSlots: slotsWithDay,
     quarterGoals,
   });
 

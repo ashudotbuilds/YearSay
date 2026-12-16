@@ -43,7 +43,12 @@ export function createApp(pool: pg.Pool): express.Express {
   app.use(cors());
   app.use(express.json());
   if (process.env.CLERK_SECRET_KEY) {
-    app.use(clerkMiddleware());
+    app.use(
+      clerkMiddleware({
+        secretKey: process.env.CLERK_SECRET_KEY,
+        publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+      })
+    );
   }
   const requireAuth = createRequireAuth(pool);
 

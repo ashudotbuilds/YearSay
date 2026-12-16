@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { clerkClient, getAuth } from '@clerk/express';
+import { clerkClient, getAuth, verifyToken as verifyClerkToken } from '@clerk/express';
 import type pg from 'pg';
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
 import type { User } from '../../shared/types.js';
@@ -115,6 +115,27 @@ export function createRequireAuth(pool?: pg.Pool): RequestHandler {
     }
 
     const token = header.slice('Bearer '.length).trim();
+
+    if (process.env.CLERK_SECRET_KEY && pool) {
+      try {
+        const clerkPayload = await verifyClerkToken(token, {
+          secretKey: process.env.CLERK_SECRET_KEY,
+        });
+        if (clerkPayload?.sub) {
+          const user = await upsertClerkUser(pool, clerkPayload.sub);
+          req.user = user;
+          req.userId = user.id;
+          next();
+          return;
+        }
+      } catch (err) {
+        console.warn(
+          '[Auth] verifyClerkToken failed:',
+          err instanceof Error ? err.message : String(err)
+        );
+      }
+    }
+
     try {
       const user = verifyToken(token);
       req.user = user;

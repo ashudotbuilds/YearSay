@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, HelpCircle, Moon, Sparkles, Sun } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
 export interface YearProgress {
   currentWeek: number;
@@ -18,11 +18,8 @@ export interface TopBarProps {
   onYearChange: (y: number) => void;
   onJumpToCurrentWeek: () => void;
   progress: YearProgress;
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
-  onStartTour: () => void;
-  onOpenWhy: () => void;
   onOpenSketch?: () => void;
+  skinActive?: boolean;
   authControls?: React.ReactNode;
 }
 
@@ -31,11 +28,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onYearChange,
   onJumpToCurrentWeek,
   progress,
-  theme,
-  onToggleTheme,
-  onStartTour,
-  onOpenWhy,
   onOpenSketch,
+  skinActive,
   authControls,
 }) => {
   const clampedPercent = Math.min(100, Math.max(0, progress.percentGone));
@@ -45,16 +39,18 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="shrink-0 border-b border-[var(--rule-strong)] bg-[var(--bg-surface)]/95 px-3 py-2 sm:px-4">
-      <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-x-3 gap-y-2 lg:flex-nowrap">
         {/* Left: Brand mark + Year switcher + This week */}
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex items-center gap-1.5 pr-1">
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-2 pr-1">
             <img
-              src="/favicon.svg"
-              alt="YearSay logo"
-              className="h-6 w-6 shrink-0"
+              src={skinActive ? '/doomsday-logo.svg' : '/favicon.svg'}
+              alt={skinActive ? 'YearSay Doomsday logo' : 'YearSay logo'}
+              className={`h-8 w-8 shrink-0 ${
+                skinActive ? 'drop-shadow-[0_0_6px_rgba(52,211,153,0.35)]' : ''
+              }`}
             />
-            <span className="font-hand hidden sm:inline text-sm font-bold tracking-tight text-[var(--ink-primary)]">
+            <span className="font-hand hidden sm:inline text-base font-bold tracking-tight text-[var(--ink-primary)]">
               YearSay
             </span>
           </div>
@@ -83,7 +79,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onJumpToCurrentWeek}
-            className="sketch-radius-0 sketch-shadow-sm font-hand border border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-primary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
+            className="sketch-radius-0 sketch-shadow-sm font-hand whitespace-nowrap border border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-primary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
           >
             This week
           </button>
@@ -92,7 +88,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Center: Week label + pen-hatched hand-drawn progress bar */}
         <div
           data-tour="topbar-progress"
-          className="order-3 flex basis-full min-w-0 items-center gap-2.5 sm:order-none sm:basis-auto sm:flex-1 sm:max-w-xl sm:gap-3"
+          className="order-3 flex basis-full min-w-0 items-center gap-2 sm:order-none sm:basis-auto sm:flex-1 sm:max-w-md xl:max-w-xl sm:gap-2.5"
         >
           <span className="font-mono-tabular shrink-0 text-[11px] font-medium text-[var(--ink-primary)]">
             Week {progress.currentWeek} of {progress.totalWeeks}
@@ -172,15 +168,15 @@ export const TopBar: React.FC<TopBarProps> = ({
           </span>
         </div>
 
-        {/* Right: Quick Sketch + Why YearSay + Quick tour + Theme toggle + Auth */}
-        <div className="flex min-w-0 items-center gap-2">
+        {/* Right: Quick Sketch + Auth */}
+        <div className="flex shrink-0 items-center gap-2">
           {onOpenSketch && (
             <button
               type="button"
               data-tour="quick-sketch"
               onClick={onOpenSketch}
               title="Quick Sketch (Ctrl+K / Cmd+K)"
-              className="sketch-radius-0 sketch-shadow-sm font-hand inline-flex items-center gap-1.5 border border-[var(--accent)]/70 bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-primary)] transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
+              className="sketch-radius-0 sketch-shadow-sm font-hand inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--accent)]/70 bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-primary)] transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
             >
               <Sparkles className="h-3 w-3 text-[var(--accent)]" />
               <span>Quick Sketch</span>
@@ -189,33 +185,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               </kbd>
             </button>
           )}
-          <div data-tour="topbar-actions" className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenWhy}
-              className="sketch-radius-0 sketch-shadow-sm font-hand border border-[var(--rule-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
-            >
-              Why YearSay?
-            </button>
-            <button
-              type="button"
-              onClick={onStartTour}
-              aria-label="Start walkthrough"
-              title="Quick tour"
-              className="sketch-radius-1 sketch-shadow-sm border border-[var(--rule-strong)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="sketch-radius-1 sketch-shadow-sm border border-[var(--rule-strong)] bg-[var(--bg-elevated)] p-1.5 text-[var(--ink-secondary)] transition-transform hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 active:translate-x-[1px] active:translate-y-[1px]"
-            >
-              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            </button>
-            {authControls}
-          </div>
+          {authControls}
         </div>
       </div>
     </header>

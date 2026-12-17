@@ -10,6 +10,10 @@ import { DayTaskModal } from './components/DayTaskModal';
 import { SpotlightTour, TourStep } from './components/SpotlightTour';
 import { WhyYearSayModal } from './components/WhyYearSayModal';
 import { QuickSketchModal } from './components/QuickSketchModal';
+import { DoomsdayAtmosphere } from './components/DoomsdayAtmosphere';
+import { BottomCapsule } from './components/BottomCapsule';
+import { useSeasonalSkin } from './hooks/useSeasonalSkin';
+import { useDoomsdaySound } from './hooks/useDoomsdaySound';
 
 const TOUR_STEPS: TourStep[] = [
   {
@@ -50,9 +54,9 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'topbar-actions',
     target: '[data-tour="topbar-actions"]',
-    title: 'Sync, theme & Why YearSay?',
+    title: 'Controls, theme & Why YearSay?',
     description:
-      'Sign in with Google to save permanently to the cloud, toggle Light/Dark mode, or read Why YearSay? anytime.',
+      'Use the bottom Controls capsule anytime to toggle Light/Dark mode, seasonal Doomsday skin, sound, or read Why YearSay?.',
   },
 ];
 
@@ -89,6 +93,8 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
   const [activeCategories, setActiveCategories] = useState<Set<Category>>(
     () => new Set(CATEGORIES)
   );
+  const { skinAvailable, skinActive, toggleSkin } = useSeasonalSkin();
+  const { soundEnabled, toggleSound, playClick, playStamp } = useDoomsdaySound(skinActive);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -235,16 +241,20 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
 
   return (
     <div className="flex min-h-screen flex-col text-[var(--ink-primary)] transition-colors 2xl:h-screen 2xl:overflow-hidden">
+      <DoomsdayAtmosphere active={skinActive} />
       <TopBar
         year={year}
-        onYearChange={setYear}
-        onJumpToCurrentWeek={handleJumpToCurrentWeek}
+        onYearChange={(nextYear) => {
+          playClick();
+          setYear(nextYear);
+        }}
+        onJumpToCurrentWeek={() => {
+          playClick();
+          handleJumpToCurrentWeek();
+        }}
         progress={progress}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onStartTour={() => setTourOpen(true)}
-        onOpenWhy={() => setWhyOpen(true)}
         onOpenSketch={() => setSketchOpen(true)}
+        skinActive={skinActive}
         authControls={authControls}
       />
 
@@ -257,6 +267,7 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
               void addGoal(year, quarter, title);
             }}
             onToggleGoal={(id) => {
+              playStamp();
               void toggleGoal(id);
             }}
             onDeleteGoal={(id) => {
@@ -276,7 +287,10 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
             tasksByDate={tasksByDate}
             activeCategories={activeCategories}
             selectedDate={selectedDate}
-            onSelectDate={setSelectedDate}
+            onSelectDate={(date) => {
+              playClick();
+              setSelectedDate(date);
+            }}
           />
         </main>
       </div>
@@ -306,6 +320,7 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
           await addTask(date, title, category);
         }}
         onToggleTask={(task) => {
+          playStamp();
           void toggleTask(task.id);
         }}
         onDeleteTask={(id) => {
@@ -334,6 +349,19 @@ export default function App({ getToken, isSignedIn, authControls }: AppProps = {
         onCommitTasks={async (drafts) => {
           await addTasksBatch(drafts);
         }}
+      />
+
+      <BottomCapsule
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        skinAvailable={skinAvailable}
+        skinActive={skinActive}
+        onToggleSkin={toggleSkin}
+        soundEnabled={soundEnabled}
+        onToggleSound={toggleSound}
+        onStartTour={() => setTourOpen(true)}
+        onOpenWhy={() => setWhyOpen(true)}
+        onPlayClick={playClick}
       />
     </div>
   );

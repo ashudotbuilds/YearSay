@@ -1,0 +1,229 @@
+/* ============================================================================
+   Avengers: Doomsday (Doctor Doom) Seasonal Skin
+   Scoped strictly under `html.skin-doomsday` so removing this file + class
+   restores the default YearSay appearance with zero side effects.
+   ============================================================================ */
+
+/* Light Green Doomsday Theme (when .dark is NOT on <html>) */
+html.skin-doomsday {
+  --font-hand: "Shantell Sans", cursive;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Pale Sage & Mint Parchment (slightly translucent cards so subtle art shows through) */
+  --bg-canvas: #e6f2eb;
+  --bg-surface: rgba(220, 235, 226, 0.88);
+  --bg-elevated: rgba(239, 247, 242, 0.84);
+  --bg-cell: rgba(226, 239, 231, 0.78);
+  --bg-hover: #cfe4d7;
+
+  /* Deep Latverian Forest Ink */
+  --ink-primary: #0d261a;
+  --ink-secondary: #28523d;
+  --ink-muted: #557a67;
+
+  /* Sage Pencil Borders */
+  --rule-subtle: #c0d9ca;
+  --rule-strong: #8cb89f;
+  --dot-grid: #b4d1c0;
+  --ink-shadow: #173827;
+
+  /* Emerald Accent */
+  --accent: #059669;
+  --accent-soft: rgba(5, 150, 105, 0.14);
+  --hl-bg: rgba(110, 231, 183, 0.45);
+  --hl-blend: multiply;
+}
+
+/* Dark Green Doomsday Theme (when .dark IS on <html>) */
+html.skin-doomsday.dark {
+  /* Deep Latverian Emerald & Iron Void (slightly translucent cards so subtle art shows through) */
+  --bg-canvas: #050d09;
+  --bg-surface: rgba(10, 23, 17, 0.9);
+  --bg-elevated: rgba(15, 33, 25, 0.82);
+  --bg-cell: rgba(8, 19, 14, 0.76);
+  --bg-hover: #152d22;
+
+  /* Brushed Iron Silver & Muted Gold Ink */
+  --ink-primary: #e2e8e4;
+  --ink-secondary: #9cb3a5;
+  --ink-muted: #5d7868;
+
+  /* Emerald-Tinted Pencil Borders */
+  --rule-subtle: #183628;
+  --rule-strong: #2b5c44;
+  --dot-grid: #1b3d2d;
+  --ink-shadow: #020604;
+
+  /* Mystic Doom Emerald Accent */
+  --accent: #34d399;
+  --accent-soft: rgba(52, 211, 153, 0.16);
+  --hl-bg: rgba(52, 211, 153, 0.2);
+  --hl-blend: screen;
+}
+
+/* Keep hand-drawn feel with subtle emerald-silver edge glow */
+html.skin-doomsday .font-hand,
+html.skin-doomsday .font-hand-playful {
+  text-shadow: 0 0 10px rgba(52, 211, 153, 0.22);
+}
+
+/* Keep pencil-drawn borders, tinted with Doom emerald shadow */
+html.skin-doomsday .sketch-shadow,
+html.skin-doomsday .sketch-shadow-sm {
+  box-shadow: 2px 2px 0 rgba(23, 56, 39, 0.18);
+}
+
+html.skin-doomsday.dark .sketch-shadow,
+html.skin-doomsday.dark .sketch-shadow-sm {
+  box-shadow:
+    0 0 0 1px rgba(52, 211, 153, 0.08),
+    2px 2px 0 rgba(2, 8, 5, 0.85);
+}
+
+/* Emerald Dot Grid (seamless across scroll; ambient mist lives in fixed DoomsdayAtmosphere) */
+html.skin-doomsday .paper-dot-grid {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Floating Mystic Green & Iron Motes */
+@keyframes doomsday-mote-float {
+  0% {
+    transform: translate3d(0, 104vh, 0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 24px), -8vh, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.doomsday-mote-particle {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation: doomsday-mote-float var(--mote-duration, 20s) linear infinite;
+  animation-delay: var(--mote-delay, 0s);
+}
+
+.doomsday-vignette {
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 58%,
+    rgba(16, 185, 129, 0.1) 86%,
+    rgba(5, 150, 105, 0.18) 100%
+  );
+}
+
+html.skin-doomsday.dark .doomsday-vignette {
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 52%,
+    rgba(4, 15, 10, 0.45) 82%,
+    rgba(2, 6, 4, 0.8) 100%
+  );
+}
+
+/* ============================================================================
+   Subtle Graphic-Novel Component Background Watermarks (behind content)
+   ============================================================================ */
+
+html.skin-doomsday [data-tour="quarter-grid"] > *,
+html.skin-doomsday [data-tour="quarter-goals"],
+html.skin-doomsday [data-tour="category-filter"],
+html.skin-doomsday .fixed.inset-0.z-50 > .sketch-radius-lg {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+html.skin-doomsday [data-tour="quarter-grid"] > * > *,
+html.skin-doomsday [data-tour="quarter-goals"] > *,
+html.skin-doomsday [data-tour="category-filter"] > *,
+html.skin-doomsday .fixed.inset-0.z-50 > .sketch-radius-lg > * {
+  position: relative;
+  z-index: 1;
+}
+
+html.skin-doomsday [data-tour="quarter-grid"] > *::before,
+html.skin-doomsday [data-tour="quarter-goals"]::before,
+html.skin-doomsday [data-tour="category-filter"]::before,
+html.skin-doomsday .fixed.inset-0.z-50 > .sketch-radius-lg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  filter: saturate(0.85) contrast(1.08);
+  -webkit-mask-image: radial-gradient(ellipse at 82% 72%, rgba(0, 0, 0, 0.98) 0%, rgba(0, 0, 0, 0.5) 48%, transparent 82%);
+  mask-image: radial-gradient(ellipse at 82% 72%, rgba(0, 0, 0, 0.98) 0%, rgba(0, 0, 0, 0.5) 48%, transparent 82%);
+}
+
+html.skin-doomsday.dark [data-tour="quarter-grid"] > *::before,
+html.skin-doomsday.dark [data-tour="quarter-goals"]::before,
+html.skin-doomsday.dark [data-tour="category-filter"]::before,
+html.skin-doomsday.dark .fixed.inset-0.z-50 > .sketch-radius-lg::before {
+  opacity: 0.26;
+  mix-blend-mode: normal;
+  filter: saturate(0.9) contrast(1.15);
+}
+
+/* Modals (Daily Focus, Quick Sketch, Why YearSay?) */
+html.skin-doomsday .fixed.inset-0.z-50 > .sketch-radius-lg::before {
+  background-image: url("/skins/doomsday/doom-sorcerer.jpg");
+  background-position: right 20%;
+}
+
+/* Q1–Q4 each get a distinct subtle Doom artwork in the background */
+html.skin-doomsday [data-tour="quarter-grid"] > *:nth-child(1)::before {
+  background-image: url("/skins/doomsday/doom-faceted.jpg");
+  background-position: right 18%;
+}
+
+html.skin-doomsday [data-tour="quarter-grid"] > *:nth-child(2)::before {
+  background-image: url("/skins/doomsday/doom-sorcerer.jpg");
+  background-position: right 22%;
+}
+
+html.skin-doomsday [data-tour="quarter-grid"] > *:nth-child(3)::before {
+  background-image: url("/skins/doomsday/doom-rain.jpg");
+  background-position: right 20%;
+}
+
+html.skin-doomsday [data-tour="quarter-grid"] > *:nth-child(4)::before {
+  background-image: url("/skins/doomsday/doom-comic.jpg");
+  background-position: right 30%;
+}
+
+/* Sidebar components */
+html.skin-doomsday [data-tour="quarter-goals"]::before {
+  background-image: url("/skins/doomsday/doom-sorcerer.jpg");
+  background-position: center bottom;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 92%, rgba(0, 0, 0, 0.9) 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 92%, rgba(0, 0, 0, 0.9) 0%, transparent 70%);
+}
+
+html.skin-doomsday [data-tour="category-filter"]::before {
+  background-image: url("/skins/doomsday/doom-faceted.jpg");
+  background-position: right 25%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doomsday-mote-particle {
+    animation: none !important;
+    display: none;
+  }
+}
